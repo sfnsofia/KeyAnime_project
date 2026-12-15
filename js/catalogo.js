@@ -1,248 +1,228 @@
-const JIKAN_BASE = "https://api.jikan.moe/v4";
+// Catálogo (RF.1, RF.2), ficha (RF.3) e funções comuns de apresentação
+const ESTADOS = { ja_vi: "Já vi", a_ver: "A ver", quero_ver: "Quero ver" };
 
-const GENRE_TO_MAL_ID = {
-  "Action": 1,
-  "Adventure": 2,
-  "Comedy": 4,
-  "Drama": 8,
-  "Fantasy": 10,
-  "Mystery": 7,
-  "Romance": 22,
-  "Sci-Fi": 24,
-  "Slice of Life": 36,
-  "Suspense": 41
-};
-
-function normalizeText(str) {
-  return (str || "")
-    .toString()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-function mapJikanItem(item) {
+function normalizar(t) {
+  return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+}
+
+function nomeFormato(f) {
+  return Object.values(FORMATOS).find(x => x.api.includes(f))?.nome || f || "Não disponível";
+}
+
+function temMarca(anime, estados = Object.keys(ESTADOS)) {
+  const marcas = Object.entries(Conta.dados().marcas).filter(([, m]) => estados.includes(m.estado));
+  if (marcas.some(([id]) => Number(id) === anime.id)) return true;
+  const titulos = new Set(marcas.flatMap(([, m]) => [m.anime.titulo, ...(m.anime.titulosAlt || [])]).map(normalizar));
+  return [anime.titulo, ...(anime.titulosAlt || [])].some(t => titulos.has(normalizar(t)));
+}
+
+function obterAnime(id) {
+  const d = Conta.dados();
+  return Api.cache.get(id) || d.marcas[id]?.anime || d.avaliacoes[id]?.anime || null;
+}
+
+function cartaoAnime(a, extra = "") {
+  const marca = Conta.ativa() ? Conta.dados().marcas[a.id] : null;
+  return `
+    <article class="anime-card">
+      <button type="button" class="anime-cover-wrap" data-ficha="${a.id}" aria-label="Abrir ficha de ${esc(a.titulo)}">
+        <img class="anime-cover" src="${esc(a.imagem)}" alt="" loading="lazy">
+        <span class="card-score">${a.pontuacao ? "★ " + a.pontuacao : "N/D"}</span>
+        ${marca ? `<span class="card-status-tag">${ESTADOS[marca.estado]}</span>` : ""}
+      </button>
+      <div class="anime-card-body">
+        <h3 class="anime-title" data-ficha="${a.id}">${esc(a.titulo)}</h3>
+        <span class="anime-meta">${esc(nomeFormato(a.formato))} • ${a.ano || "N/D"}</span>
+        ${extra}
+      </div>
+    </article>`;
+}
+
+function filtrosAtuais() {
   return {
-    id: item.mal_id,
-    title: item.title_english || item.title || "Não disponível",
-    synopsis: item.synopsis || "Não disponível",
-    genres: Array.isArray(item.genres) && item.genres.length ? item.genres.map(g => g.name) : [],
-    episodes: item.episodes ?? null,
-    year: item.year ?? (item.aired?.prop?.from?.year || null),
-    format: item.type || "Não disponível",
-    studio: Array.isArray(item.studios) && item.studios.length ? item.studios.map(s => s.name).join(", ") : "Não disponível",
-    score: item.score ?? null,
-    popularity: item.members ?? null,
-    image: item.images?.jpg?.large_image_url || item.images?.jpg?.image_url || ""
+    termo: document.getElementById("filtro-pesquisa").value.trim(),
+    genero: document.getElementById("filtro-genero").value,
+    ano: document.getElementById("filtro-ano").value.trim(),
+    formato: document.getElementById("filtro-formato").value
   };
 }
 
-function statusLabel(status) {
-  const map = { ja_vi: "Já vi", a_ver: "A ver", quero_ver: "Quero ver" };
-  return map[status] || "";
+function cumpreFiltros(a, f) {
+  const termo = normalizar(f.termo);
+  return (!termo || [a.titulo, ...a.titulosAlt].some(t => normalizar(t).includes(termo)))
+    && (!f.genero || a.generos.includes(f.genero))
+    && (!f.ano || String(a.ano) === f.ano)
+    && (!f.formato || FORMATOS[f.formato].api.includes(a.formato));
 }
 
-function createAnimeCardHTML(anime) {
-  const marks = KeyStorage.getUserMarks();
-  const userEntry = marks[anime.id];
-  const tagHTML = userEntry?.status ? `<span class="card-status-tag">${statusLabel(userEntry.status)}</span>` : "";
-  const scoreText = anime.score ? `★ ${anime.score}` : "N/D";
-  const metaText = `${anime.format || "N/D"} • ${anime.year || "N/D"}`;
+const Catalogo = { pagina: 1, haMais: false, pedido: 0, temporizador: null };
 
-  return `
-    <article class="anime-card" data-anime-id="${anime.id}">
-      <div class="anime-cover-wrap" onclick="openAnimeModal(${anime.id})">
-        <img class="anime-cover" src="${anime.image}" alt="${anime.title}" loading="lazy" />
-        <span class="card-score">${scoreText}</span>
-        ${tagHTML}
-      </div>
-      <div class="anime-card-body">
-        <h3 class="anime-title" onclick="openAnimeModal(${anime.id})">${anime.title}</h3>
-        <span class="anime-meta">${metaText}</span>
-      </div>
-    </article>
-  `;
+function renderCatalogo() {
+  const f = filtrosAtuais();
+  document.getElementById("btn-limpar-filtros").classList.toggle("hidden", !Object.values(f).some(Boolean));
+  const lista = [...Api.cache.values()].filter(a => cumpreFiltros(a, f)).sort((a, b) => b.popularidade - a.popularidade);
+  document.getElementById("catalogo-contador").textContent = `${lista.length} anime(s)`;
+  document.getElementById("catalogo-grid").innerHTML = lista.map(a => cartaoAnime(a)).join("");
+  document.getElementById("catalogo-vazio").classList.toggle("hidden", lista.length > 0);
+  document.getElementById("btn-mais").classList.toggle("hidden", !Catalogo.haMais);
 }
 
-// Modal com os 8 campos obrigatórios (RF.3) + Marca e Crítica (RF.8, RF.9)
-function openAnimeModal(animeId) {
-  const catalog = KeyStorage.getCatalogCache();
-  const anime = catalog.find(a => a.id === Number(animeId));
-  if (!anime) return;
-
-  const marks = KeyStorage.getUserMarks();
-  const current = marks[anime.id] || { status: "", date: "", rating: "", comment: "" };
-
-  const valOrNA = (v) => (v !== null && v !== undefined && v !== "" && (!Array.isArray(v) || v.length > 0))
-    ? (Array.isArray(v) ? v.join(", ") : v)
-    : "Não disponível";
-
-  const modalContent = document.getElementById("modal-conteudo");
-  modalContent.innerHTML = `
-    <div class="sheet-header">
-      <img class="sheet-poster" src="${anime.image}" alt="${anime.title}" />
-      <div>
-        <h2 id="modal-titulo">${valOrNA(anime.title)}</h2>
-        <p class="muted small-text" style="margin-top:6px;">${valOrNA(anime.synopsis)}</p>
-      </div>
-    </div>
-
-    <div class="sheet-fields">
-      <div><strong>1. Géneros:</strong><br/>${valOrNA(anime.genres)}</div>
-      <div><strong>2. Episódios:</strong><br/>${valOrNA(anime.episodes)}</div>
-      <div><strong>3. Ano:</strong><br/>${valOrNA(anime.year)}</div>
-      <div><strong>4. Formato:</strong><br/>${valOrNA(anime.format)}</div>
-      <div><strong>5. Estúdio:</strong><br/>${valOrNA(anime.studio)}</div>
-      <div><strong>6. Pontuação MAL:</strong><br/>${valOrNA(anime.score)}</div>
-      <div><strong>7. Popularidade:</strong><br/>${anime.popularity ? anime.popularity.toLocaleString("pt-PT") + " membros" : "Não disponível"}</div>
-      <div><strong>8. Estado Pessoal:</strong><br/>${current.status ? statusLabel(current.status) + " (" + current.date + ")" : "Não disponível"}</div>
-    </div>
-
-    <div class="personal-box">
-      <strong>Marcar estado (máx. 1 marca por anime):</strong>
-      <div class="status-buttons">
-        <button type="button" class="btn btn-secondary btn-sm status-btn ${current.status === "ja_vi" ? "selected" : ""}" data-status="ja_vi">Já vi</button>
-        <button type="button" class="btn btn-secondary btn-sm status-btn ${current.status === "a_ver" ? "selected" : ""}" data-status="a_ver">A ver</button>
-        <button type="button" class="btn btn-secondary btn-sm status-btn ${current.status === "quero_ver" ? "selected" : ""}" data-status="quero_ver">Quero ver</button>
-        <button type="button" class="btn btn-secondary btn-sm status-btn" data-status="">Remover marca</button>
-      </div>
-
-      <div class="filters-bar" style="margin:6px 0 0;">
-        <div class="filter-group">
-          <label for="modal-rating">Avaliação (1 a 10)</label>
-          <input type="number" id="modal-rating" min="1" max="10" value="${current.rating || ""}" placeholder="1–10" />
-        </div>
-        <div class="filter-group grow">
-          <label for="modal-comment">Crítica curta (<span id="char-counter">${(current.comment || "").length}</span>/100)</label>
-          <input type="text" id="modal-comment" maxlength="100" value="${(current.comment || "").replace(/"/g, "&quot;")}" placeholder="A tua opinião em até 100 caracteres..." />
-        </div>
-      </div>
-
-      <button type="button" id="modal-guardar" class="btn btn-primary">Guardar Registo Pessoal</button>
-    </div>
-  `;
-
-  let selectedStatus = current.status || "";
-  modalContent.querySelectorAll(".status-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      selectedStatus = btn.dataset.status;
-      modalContent.querySelectorAll(".status-btn").forEach(b => b.classList.remove("selected"));
-      if (selectedStatus) btn.classList.add("selected");
-    });
-  });
-
-  const commentInput = document.getElementById("modal-comment");
-  const charCounter = document.getElementById("char-counter");
-  commentInput.addEventListener("input", () => {
-    charCounter.textContent = commentInput.value.length;
-  });
-
-  document.getElementById("modal-guardar").addEventListener("click", () => {
-    const ratingVal = document.getElementById("modal-rating").value;
-    const ratingNum = ratingVal ? Math.min(10, Math.max(1, Number(ratingVal))) : "";
-    const commentText = commentInput.value.slice(0, 100);
-
-    if (!selectedStatus && !ratingNum && !commentText) {
-      KeyStorage.saveUserMark(anime.id, null);
-    } else {
-      const today = new Date().toISOString().split("T")[0];
-      KeyStorage.saveUserMark(anime.id, {
-        status: selectedStatus || "ja_vi",
-        date: current.date || today,
-        rating: ratingNum,
-        comment: commentText
-      });
-    }
-
-    document.getElementById("anime-modal").classList.add("hidden");
-    if (typeof refreshAllViews === "function") refreshAllViews();
-  });
-
-  document.getElementById("anime-modal").classList.remove("hidden");
-}
-
-// Pesquisa e Filtros do Catálogo (RF.1, RF.2)
-let searchDebounceTimer = null;
-
-function renderCatalogFromLocal() {
-  const query = normalizeText(document.getElementById("filtro-pesquisa").value);
-  const genre = document.getElementById("filtro-genero").value;
-  const year = document.getElementById("filtro-ano").value.trim();
-  const format = document.getElementById("filtro-formato").value;
-
-  const all = KeyStorage.getCatalogCache();
-  const filtered = all.filter(anime => {
-    const matchTitle = !query || normalizeText(anime.title).includes(query);
-    const matchGenre = !genre || (anime.genres && anime.genres.includes(genre));
-    const matchYear = !year || String(anime.year) === year;
-    const matchFormat = !format || normalizeText(anime.format) === normalizeText(format);
-    return matchTitle && matchGenre && matchYear && matchFormat;
-  });
-
-  const grid = document.getElementById("catalogo-grid");
-  const empty = document.getElementById("catalogo-vazio");
-  const counter = document.getElementById("catalogo-contador");
-
-  counter.textContent = `${filtered.length} anime(s) encontrado(s) no catálogo.`;
-
-  if (filtered.length === 0) {
-    grid.innerHTML = "";
-    empty.classList.remove("hidden");
-  } else {
-    empty.classList.add("hidden");
-    grid.innerHTML = filtered.map(createAnimeCardHTML).join("");
-  }
-}
-
-async function queryJikanRemote() {
-  const q = document.getElementById("filtro-pesquisa").value.trim();
-  const genre = document.getElementById("filtro-genero").value;
-  const year = document.getElementById("filtro-ano").value.trim();
-  const format = document.getElementById("filtro-formato").value;
-
-  const params = new URLSearchParams({ limit: "24", sfw: "true", order_by: "popularity", sort: "asc" });
-  if (q) params.set("q", q);
-  if (genre && GENRE_TO_MAL_ID[genre]) params.set("genres", String(GENRE_TO_MAL_ID[genre]));
-  if (year && year.length === 4) {
-    params.set("start_date", `${year}-01-01`);
-    params.set("end_date", `${year}-12-31`);
-  }
-  if (format) params.set("type", format.toLowerCase());
-
+async function pedirCatalogo(pagina = 1) {
+  const f = filtrosAtuais();
+  const id = ++Catalogo.pedido;
+  const ano = f.ano.length === 4 ? Number(f.ano) : null;
   try {
-    const res = await fetch(`${JIKAN_BASE}/anime?${params.toString()}`);
-    if (!res.ok) return;
-    const json = await res.json();
-    if (Array.isArray(json.data)) {
-      const mapped = json.data.map(mapJikanItem);
-      KeyStorage.mergeCatalogCache(mapped);
-      renderCatalogFromLocal();
-    }
+    const { haMais } = await Api.pedir({
+      page: pagina,
+      search: f.termo || undefined,
+      sort: f.termo ? ["SEARCH_MATCH"] : ["POPULARITY_DESC"],
+      genre: f.genero || undefined,
+      formats: f.formato ? FORMATOS[f.formato].api : undefined,
+      desde: ano ? ano * 10000 : undefined,
+      ate: ano ? (ano + 1) * 10000 : undefined
+    });
+    if (id !== Catalogo.pedido) return; // resposta antiga
+    if (f.termo.length >= 3) Conta.registarPesquisa(f.termo);
+    Catalogo.pagina = pagina;
+    Catalogo.haMais = haMais;
   } catch {
-    // Mantém dados locais em caso de modo offline
+    if (id !== Catalogo.pedido) return;
+    Catalogo.haMais = false;
+    Store.avisar("Não foi possível contactar a AniList nem a Tenrai. A mostrar os animes guardados neste navegador. Se abriste o ficheiro numa pré-visualização (WhatsApp, Mail, Ficheiros), abre-o no Safari, Chrome ou Firefox.");
   }
+  renderCatalogo();
+}
+
+let fichaAberta = null;
+
+function abrirFicha(id) {
+  fichaAberta = id;
+  const a = obterAnime(id);
+  if (!a) return;
+  const d = Conta.dados();
+  const marca = d.marcas[id];
+  const av = d.avaliacoes[id];
+  const na = v => (v === null || v === undefined || v === "" ? "Não disponível" : esc(v));
+
+  const pessoal = !Conta.ativa()
+    ? `<p class="aviso-acao"><button type="button" class="ligacao-vermelha" data-conta-modo="criar">Cria conta</button> ou
+        <button type="button" class="ligacao-vermelha" data-conta-modo="entrar">inicia sessão</button> para marcar e avaliar este anime</p>`
+    : `
+      <div class="status-buttons">
+        ${Object.entries(ESTADOS).map(([k, v]) => `<button type="button" class="btn btn-secondary marca-btn ${marca?.estado === k ? "selected" : ""}" aria-pressed="${marca?.estado === k}" data-marca="${k}">${marca?.estado === k ? "✓ " : ""}${v}</button>`).join("")}
+        ${marca ? `<button type="button" class="btn btn-secondary" data-marca="">Remover marca</button>` : ""}
+      </div>
+      ${marca?.estado !== "ja_vi" ? "" : `<form id="form-avaliacao">
+        <span id="av-rotulo">A minha avaliação</span>
+        <div class="notas-escolha" role="group" aria-labelledby="av-rotulo">
+          ${Array.from({ length: 10 }, (_, i) => `<button type="button" data-nota="${i + 1}" aria-label="${i + 1} de 10">${i + 1}</button>`).join("")}
+        </div>
+        <label for="av-texto">Comentário</label>
+        <div class="campo-contador">
+          <input id="av-texto" type="text" maxlength="${CONFIG.MAX_COMENTARIO}" value="${esc(av?.comentario)}" aria-describedby="av-restam">
+          <span id="av-restam" class="contador" aria-live="polite"></span>
+        </div>
+        <div class="av-acoes">
+          <button class="btn btn-primary">Guardar avaliação</button>
+          ${av ? `<button type="button" id="av-remover" class="btn btn-secondary">Remover avaliação</button>` : ""}
+        </div>
+      </form>`}`;
+
+  const el = document.getElementById("modal-conteudo");
+  el.innerHTML = `
+    <div class="sheet-header">
+      <img class="sheet-poster" src="${esc(a.imagem)}" alt="Capa de ${esc(a.titulo)}">
+      <div><div class="ficha-titulo"><h2 id="modal-titulo">${na(a.titulo)}</h2>
+        <span class="ficha-score" title="Pontuação de referência">${a.pontuacao ? "★ " + a.pontuacao : "N/D"}</span></div>
+      <h3>Sinopse</h3><p id="ficha-sinopse">${a.sinopse && a.idioma !== "pt" ? "A traduzir..." : na(a.sinopse)}</p>
+      <p id="ficha-nota" class="muted small-text"></p></div>
+    </div>
+    <dl class="sheet-fields">
+      <div><dt>Géneros</dt><dd>${na(a.generos.map(g => GENEROS[g] || g).join(", "))}</dd></div>
+      <div><dt>Episódios</dt><dd>${na(a.episodios)}</dd></div>
+      <div><dt>Ano</dt><dd>${na(a.ano)}</dd></div>
+      <div><dt>Formato</dt><dd>${a.formato ? esc(nomeFormato(a.formato)) : "Não disponível"}</dd></div>
+    </dl>
+    <div class="personal-box">${pessoal}</div>`;
+
+  if (a.sinopse && a.idioma !== "pt") {
+    const p = el.querySelector("#ficha-sinopse"), nota = el.querySelector("#ficha-nota");
+    Traducao.sinopse(a).then(t => { p.textContent = t; nota.textContent = "Tradução automática"; })
+      .catch(() => { p.textContent = a.sinopse; nota.textContent = "Não foi possível traduzir: texto original em inglês."; });
+  }
+
+  el.querySelectorAll("[data-conta-modo]").forEach(b => b.addEventListener("click", () => abrirConta(b.dataset.contaModo)));
+
+  el.querySelectorAll("[data-marca]").forEach(b => b.addEventListener("click", () => {
+    Conta.marcar(a, b.dataset.marca);
+    atualizarTudo();
+    abrirFicha(id);
+  }));
+
+  const form = el.querySelector("#form-avaliacao");
+  if (form) {
+    const texto = el.querySelector("#av-texto");
+    let nota = av?.nota || 0;
+    const blocos = form.querySelectorAll("[data-nota]");
+    const pintar = () => {
+      blocos.forEach(b => {
+        b.classList.toggle("escolhida", Number(b.dataset.nota) === nota);
+        b.setAttribute("aria-pressed", Number(b.dataset.nota) === nota);
+      });
+    };
+    blocos.forEach(b => b.addEventListener("click", () => { nota = Number(b.dataset.nota); pintar(); }));
+    el.querySelector("#av-remover")?.addEventListener("click", () => { Conta.avaliar(a, 0, ""); atualizarTudo(); abrirFicha(id); });
+    pintar();
+    const restam = () => { el.querySelector("#av-restam").textContent = `${texto.value.length}/${CONFIG.MAX_COMENTARIO}`; };
+    restam();
+    texto.addEventListener("input", restam);
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      if (!nota) return Store.avisar("Escolhe uma nota de 1 a 10 para guardar a avaliação.");
+      Conta.avaliar(a, nota, texto.value);
+      atualizarTudo();
+      abrirFicha(id);
+    });
+  }
+  document.getElementById("anime-modal").classList.remove("hidden");
+  document.getElementById("modal-fechar").focus();
 }
 
 function initCatalogo() {
-  const inputs = ["filtro-pesquisa", "filtro-genero", "filtro-ano", "filtro-formato"];
-  inputs.forEach(id => {
+  const genero = document.getElementById("filtro-genero");
+  Object.entries(GENEROS).forEach(([k, v]) => genero.add(new Option(v, k)));
+  const formato = document.getElementById("filtro-formato");
+  Object.entries(FORMATOS).forEach(([k, v]) => formato.add(new Option(v.nome, k)));
+
+  ["filtro-pesquisa", "filtro-genero", "filtro-ano", "filtro-formato"].forEach(id => {
     document.getElementById(id).addEventListener("input", () => {
-      renderCatalogFromLocal();
-      clearTimeout(searchDebounceTimer);
-      searchDebounceTimer = setTimeout(queryJikanRemote, 450);
+      Catalogo.haMais = false;
+      renderCatalogo(); // RNF.1: resultado imediato a partir da cache
+      clearTimeout(Catalogo.temporizador);
+      Catalogo.temporizador = setTimeout(pedirCatalogo, CONFIG.ATRASO_PESQUISA_MS);
     });
   });
 
+  // RF.11: o termo é registado quando a pesquisa é concluída (Enter ou saída do campo)
+  document.getElementById("filtro-pesquisa").addEventListener("change", e => Conta.registarPesquisa(e.target.value.trim()));
+
   document.getElementById("btn-limpar-filtros").addEventListener("click", () => {
-    document.getElementById("filtro-pesquisa").value = "";
-    document.getElementById("filtro-genero").value = "";
-    document.getElementById("filtro-ano").value = "";
-    document.getElementById("filtro-formato").value = "";
-    renderCatalogFromLocal();
+    ["filtro-pesquisa", "filtro-genero", "filtro-ano", "filtro-formato"].forEach(id => { document.getElementById(id).value = ""; });
+    clearTimeout(Catalogo.temporizador);
+    pedirCatalogo();
   });
 
-  document.getElementById("modal-fechar").addEventListener("click", () => {
-    document.getElementById("anime-modal").classList.add("hidden");
+  document.getElementById("btn-mais").addEventListener("click", () => pedirCatalogo(Catalogo.pagina + 1));
+
+  const fechar = () => { document.getElementById("anime-modal").classList.add("hidden"); fichaAberta = null; };
+  document.getElementById("modal-fechar").addEventListener("click", fechar);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
+  document.addEventListener("click", e => {
+    const alvo = e.target.closest("[data-ficha]");
+    if (alvo) abrirFicha(Number(alvo.dataset.ficha));
   });
 }
