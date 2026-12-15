@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KeyAnime — Diário • Crítica • Comunidade</title>
+  <title>KeyAnime</title>
+  <!-- Letras arredondadas: M PLUS Rounded 1c (títulos) e Nunito (texto). Sem internet, usa as do sistema. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -25,236 +29,195 @@
         </svg>
         <div class="brand-text">
           <span class="brand-title">Key<span class="thin">Anime</span></span>
-          <span class="brand-sub">DIÁRIO • CRÍTICA • COMUNIDADE</span>
         </div>
       </a>
 
-      <nav class="nav-links" aria-label="Navegação Principal">
-        <button class="nav-btn active" data-tab="inicio">Início</button>
-        <button class="nav-btn" data-tab="catalogo">Catálogo</button>
-        <button class="nav-btn" data-tab="agora">Anime para agora</button>
-        <button class="nav-btn" data-tab="perfil">Perfil &amp; Estatísticas</button>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <button type="button" class="nav-btn active" data-tab="inicio">Início</button>
+        <button type="button" class="nav-btn" data-tab="catalogo">Catálogo</button>
+        <button type="button" class="nav-btn" data-tab="agora">Anime para agora</button>
+        <button type="button" class="nav-btn so-conta" data-tab="perfil">Perfil</button>
       </nav>
+      <div class="topo-conta">
+        <button type="button" id="btn-entrar-topo" class="btn btn-primary" data-abrir-conta>Entrar</button>
+        <button type="button" id="btn-perfil-topo" class="avatar-mini hidden" aria-label="O meu perfil"></button>
+      </div>
     </div>
   </header>
 
-  <!-- Alerta de Quota do localStorage (> 4 MB ou erro de gravação) -->
-  <div id="storage-alert" class="storage-alert hidden" role="alert"></div>
+  <div id="aviso" class="storage-alert hidden" role="alert"></div>
 
-  <!-- Conteúdo Principal -->
   <main class="container main-content">
-
-    <!-- SECÇÃO 1: INÍCIO / DESCOBERTA (RF.4, RNF.2) -->
     <section id="tab-inicio" class="tab-panel active">
-      <div class="hero-card">
-        <div>
-          <div class="pill-row">
-            <span class="pill"><span class="dot-red"></span> KEYFRAME</span>
-            <span class="pill"><span class="dot-red"></span> SAKUGA</span>
-            <span class="pill"><span class="dot-red"></span> TEMPORADA</span>
-            <span class="pill"><span class="dot-red"></span> REASSISTIDO</span>
-          </div>
-          <h1>O teu diário pessoal de anime, sem contas nem distrações.</h1>
-          <p class="muted">Catálogo ligado à Jikan API (MyAnimeList) com cache local instantâneo (&lt; 300 ms). Regista o que viste, avalia e descobre o próximo episódio.</p>
-        </div>
-        <div class="hero-actions">
-          <button class="btn btn-primary" data-goto="agora">Descobrir Anime para Agora</button>
-          <button class="btn btn-secondary" data-goto="catalogo">Explorar Catálogo</button>
-        </div>
-      </div>
-
-      <div class="section-header">
-        <h2>6 Destaques Curados</h2>
-        <span class="badge-info">Seleção KeyAnime</span>
-      </div>
+      <div class="section-header"><h2>Destaques do momento</h2><span id="api-status" class="badge-info">A carregar...</span></div>
       <div id="destaques-grid" class="anime-grid"></div>
-
-      <div class="section-header">
-        <h2>Top 10 em Alta (Popularidade MAL)</h2>
-        <span id="api-status" class="badge-info">A carregar cache...</span>
+      <div class="so-conta">
+        <div class="section-header"><h2>Recomendados para ti</h2></div>
+        <div id="recomendacoes-grid" class="anime-grid"></div>
       </div>
-      <div id="trending-grid" class="anime-grid"></div>
     </section>
 
-    <!-- SECÇÃO 2: CATÁLOGO COM FILTROS (RF.1 a RF.3, RNF.1) -->
     <section id="tab-catalogo" class="tab-panel">
       <div class="section-header">
-        <h2>Catálogo de Animes</h2>
-        <button id="btn-limpar-filtros" class="btn btn-secondary btn-sm">Limpar filtros</button>
+        <h2>Catálogo</h2>
+        <button type="button" id="btn-limpar-filtros" class="btn btn-secondary">Limpar filtros</button>
       </div>
-
       <div class="filters-bar">
-        <div class="filter-group grow">
-          <label for="filtro-pesquisa">Pesquisar título</label>
-          <input type="search" id="filtro-pesquisa" placeholder="Ex: Fullmetal, Frieren, Cowboy Bebop..." autocomplete="off" />
-        </div>
-        <div class="filter-group">
-          <label for="filtro-genero">Género</label>
-          <select id="filtro-genero">
-            <option value="">Todos os géneros</option>
-            <option value="Action">Ação (Action)</option>
-            <option value="Adventure">Aventura (Adventure)</option>
-            <option value="Comedy">Comédia (Comedy)</option>
-            <option value="Drama">Drama</option>
-            <option value="Fantasy">Fantasia (Fantasy)</option>
-            <option value="Sci-Fi">Ficção Científica (Sci-Fi)</option>
-            <option value="Mystery">Mistério (Mystery)</option>
-            <option value="Romance">Romance</option>
-            <option value="Slice of Life">Slice of Life</option>
-            <option value="Suspense">Suspense</option>
-          </select>
-        </div>
-        <div class="filter-group">
-          <label for="filtro-ano">Ano</label>
-          <input type="number" id="filtro-ano" placeholder="Ex: 2023" min="1960" max="2027" />
-        </div>
-        <div class="filter-group">
-          <label for="filtro-formato">Formato</label>
-          <select id="filtro-formato">
-            <option value="">Todos</option>
-            <option value="TV">TV</option>
-            <option value="Movie">Filme (Movie)</option>
-            <option value="OVA">OVA</option>
-            <option value="ONA">ONA</option>
-            <option value="Special">Especial</option>
-          </select>
-        </div>
+        <div class="filter-group grow pesquisa-caixa"><label for="filtro-pesquisa">Pesquisar título</label>
+          <input type="search" id="filtro-pesquisa" autocomplete="off" aria-controls="pesquisas-recentes">
+          <div id="pesquisas-recentes" class="pesquisas-lista hidden" role="listbox" aria-label="Pesquisas recentes"></div></div>
+        <div class="filter-group"><label for="filtro-genero">Género</label>
+          <select id="filtro-genero"><option value="">Todos</option></select></div>
+        <div class="filter-group"><label for="filtro-ano">Ano</label>
+          <input type="number" id="filtro-ano" min="1940" max="2030"></div>
+        <div class="filter-group"><label for="filtro-formato">Formato</label>
+          <select id="filtro-formato"><option value="">Todos</option></select></div>
       </div>
-
       <p id="catalogo-contador" class="muted small-text"></p>
       <div id="catalogo-grid" class="anime-grid"></div>
       <div id="catalogo-vazio" class="empty-state hidden">Nenhum anime encontrado</div>
+      <button type="button" id="btn-mais" class="btn btn-secondary hidden">Carregar mais</button>
     </section>
 
-    <!-- SECÇÃO 3: ANIME PARA AGORA (RF.5, RF.6, RF.7, RF.10) -->
     <section id="tab-agora" class="tab-panel">
-      <div class="section-header">
-        <h2>Anime para agora</h2>
-        <span class="badge-info">Exclui automaticamente "Já vi"</span>
-      </div>
-
-      <form id="quiz-form" class="card quiz-card">
-        <div class="quiz-question">
-          <label>1. Qual é o estado de espírito para hoje?</label>
-          <div class="radio-pills">
-            <label><input type="radio" name="q_mood" value="adrenalina" required /> Adrenalina e ação</label>
-            <label><input type="radio" name="q_mood" value="emocao" /> História profunda / drama</label>
-            <label><input type="radio" name="q_mood" value="leve" /> Leve, comédia ou relaxante</label>
-            <label><input type="radio" name="q_mood" value="misterio" /> Mistério e suspense</label>
-          </div>
-        </div>
-
-        <div class="quiz-question">
-          <label>2. Quanto tempo tens disponível?</label>
-          <div class="radio-pills">
-            <label><input type="radio" name="q_length" value="filme" required /> Sessão única (Filme)</label>
-            <label><input type="radio" name="q_length" value="curto" /> Série curta (até 14 episódios)</label>
-            <label><input type="radio" name="q_length" value="medio" /> Temporada padrão (15 a 30 ep.)</label>
-            <label><input type="radio" name="q_length" value="qualquer" /> Qualquer duração</label>
-          </div>
-        </div>
-
-        <div class="quiz-question">
-          <label>3. Preferência de época de lançamento?</label>
-          <div class="radio-pills">
-            <label><input type="radio" name="q_era" value="recente" required /> Recente (2020 ou mais novo)</label>
-            <label><input type="radio" name="q_era" value="moderno" /> Era moderna (2010–2019)</label>
-            <label><input type="radio" name="q_era" value="classico" /> Clássico (antes de 2010)</label>
-            <label><input type="radio" name="q_era" value="qualquer" /> Tanto faz</label>
-          </div>
-        </div>
-
-        <div class="quiz-question">
-          <label>4. Nível de exigência da crítica?</label>
-          <div class="radio-pills">
-            <label><input type="radio" name="q_score" value="obra_prima" required /> Apenas notas &ge; 8.5</label>
-            <label><input type="radio" name="q_score" value="muito_bom" /> Notas &ge; 7.8</label>
-            <label><input type="radio" name="q_score" value="qualquer" /> Qualquer nota</label>
-          </div>
-        </div>
-
-        <button type="submit" class="btn btn-primary">Gerar Sugestões (1 a 5)</button>
-      </form>
-
+      <div class="section-header"><h2>Anime para agora</h2></div>
+      <div id="quiz" class="card" aria-live="polite"></div>
       <div id="sugestoes-resultado" class="hidden">
-        <div class="section-header">
-          <h3>Sugestões para esta sessão</h3>
-          <span class="muted small-text">Confirma cada sugestão uma única vez</span>
-        </div>
+        <div class="section-header"><h3>Sugestões</h3>
+          <button type="button" id="btn-novo-questionario" class="btn btn-secondary">Responder de novo</button></div>
         <div id="sugestoes-lista" class="anime-grid"></div>
       </div>
-
-      <div class="section-header">
-        <h3>Histórico de Sessões</h3>
+      <div class="so-conta">
+        <button type="button" id="btn-historico" class="btn btn-secondary historico-btn" aria-expanded="false" aria-controls="historico-sessoes">Histórico de sessões</button>
+        <div id="historico-sessoes" class="history-list hidden"></div>
       </div>
-      <div id="historico-sessoes" class="history-list"></div>
     </section>
 
-    <!-- SECÇÃO 4: PERFIL, ESTATÍSTICAS E EXPORTAÇÃO (RF.8, RF.9, RF.12, RF.13, RF.14) -->
     <section id="tab-perfil" class="tab-panel">
-      <div class="section-header">
-        <h2>Perfil &amp; Estatísticas Locais</h2>
-        <div class="export-actions">
-          <button id="btn-export-json" class="btn btn-secondary btn-sm">Exportar JSON</button>
-          <button id="btn-export-csv" class="btn btn-secondary btn-sm">Exportar CSV</button>
-          <button id="btn-export-pdf" class="btn btn-primary btn-sm">Imprimir / PDF</button>
+      <div class="perfil">
+        <div class="perfil-capa"></div>
+        <div class="perfil-topo">
+          <div id="perfil-avatar" class="avatar" aria-hidden="true"></div>
+          <div class="perfil-acoes">
+            <button type="button" id="btn-editar-perfil" class="btn btn-secondary so-conta">Editar perfil</button>
+            <button type="button" id="btn-sair" class="btn btn-secondary so-conta">Sair</button>
+          </div>
+        </div>
+        <h2 id="perfil-nome"></h2>
+        <div id="perfil-editar" class="card hidden">
+          <label for="campo-novo-nome">Nome de utilizador</label>
+          <input id="campo-novo-nome" autocomplete="username">
+          <div id="confirmar-palavra" class="hidden">
+            <label for="campo-palavra-atual">Palavra-passe atual (para mudar o nome)</label>
+            <input id="campo-palavra-atual" type="password" autocomplete="current-password">
+          </div>
+          <p id="editar-erro" role="alert"></p>
+          <div class="perfil-acoes">
+            <button type="button" id="btn-guardar-perfil" class="btn btn-primary">Guardar</button>
+            <button type="button" id="btn-cancelar-edicao" class="btn btn-secondary">Cancelar</button>
+          </div>
+        </div>
+        <div class="perfil-contadores so-conta">
+          <span><strong id="num-ja_vi">0</strong> Já vi</span>
+          <span><strong id="num-a_ver">0</strong> A ver</span>
+          <span><strong id="num-quero_ver">0</strong> Quero ver</span>
+          <span><strong id="num-criticas">0</strong> Críticas</span>
+        </div>
+        <div class="perfil-tabs">
+          <button type="button" class="so-conta" data-ptab="ja_vi">Já vi</button>
+          <button type="button" class="so-conta" data-ptab="a_ver">A ver</button>
+          <button type="button" class="so-conta" data-ptab="quero_ver">Quero ver</button>
+          <button type="button" class="so-conta" data-ptab="criticas">Críticas</button>
+          <button type="button" data-ptab="estatisticas">Estatísticas</button>
+        </div>
+        <div id="painel-lista"></div>
+        <div id="painel-estatisticas">
+          <section class="so-conta stats-bloco">
+            <h3>Os meus animes</h3>
+            <div class="stats-grid" id="stats-animes"></div>
+            <h4>Animes por estado</h4>
+            <div id="grafico-estados"></div>
+          </section>
+          <section class="stats-bloco">
+            <h3 id="titulo-agora">Anime para agora</h3>
+            <div class="stats-grid">
+              <div class="stat-card"><span class="stat-label">Sessões</span><strong id="stat-sessoes" class="stat-value">0</strong></div>
+              <div class="stat-card"><span class="stat-label">Sugestões</span><strong id="stat-sugestoes" class="stat-value">0</strong></div>
+            </div>
+            <h4>Percentagens <span class="muted small-text nota-titulo">(em relação ao total de sugestões recebidas)</span></h4>
+            <div class="stats-grid" id="stats-percentagens"></div>
+            <div id="grafico-confirmacoes"></div>
+            <h4>Sugestões por género <span class="muted small-text nota-titulo">(quantos dos animes sugeridos eram de cada género)</span></h4>
+            <div id="tabela-generos"></div>
+          </section>
+          <div class="export-actions">
+            <button type="button" id="btn-exportar" class="btn btn-primary">Exportar dados</button>
+          </div>
         </div>
       </div>
-
-      <!-- Cartões de Estatísticas -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <span class="stat-label">Sessões "Anime para agora"</span>
-          <strong id="stat-sessoes" class="stat-value">0</strong>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Total de Sugestões Geradas</span>
-          <strong id="stat-sugestoes" class="stat-value">0</strong>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Taxa de "Já vi" (Catálogo/Sug.)</span>
-          <strong id="stat-percentagem" class="stat-value">0%</strong>
-        </div>
-        <div class="stat-card">
-          <span class="stat-label">Animes Marcados ("Já vi")</span>
-          <strong id="stat-javi-total" class="stat-value">0</strong>
-        </div>
-      </div>
-
-      <!-- Filtro da Lista Pessoal -->
-      <div class="section-header">
-        <h3>Os Meus Animes e Críticas</h3>
-        <div class="pill-filter-group">
-          <button class="pill-filter active" data-pfilter="todos">Todos</button>
-          <button class="pill-filter" data-pfilter="ja_vi">Já vi</button>
-          <button class="pill-filter" data-pfilter="a_ver">A ver</button>
-          <button class="pill-filter" data-pfilter="quero_ver">Quero ver</button>
-        </div>
-      </div>
-      <div id="perfil-lista" class="profile-list"></div>
     </section>
-
   </main>
 
-  <!-- Botão Flutuante (FAB) inspirado na referência visual -->
-  <button id="fab-quick-add" class="fab-key" title="Ir para Anime para Agora" aria-label="Sugestão rápida">
-    <svg viewBox="0 0 32 32" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M10 6V14M6 10H14" stroke="#F3EFE6" stroke-width="2.5" stroke-linecap="round"/>
-      <circle cx="21" cy="11" r="4.5" stroke="#F3EFE6" stroke-width="2.5"/>
-      <path d="M17.5 14.5L9 23V26H13V23H15V21" stroke="#F3EFE6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </button>
+  <footer class="rodape">
+    <p>Informação dos animes: <a href="https://anilist.co" target="_blank" rel="noopener">AniList</a> e
+      <a href="https://tenrai.org" target="_blank" rel="noopener">Tenrai</a> (dados do MyAnimeList) ·
+      Tradução das sinopses: <a href="https://mymemory.translated.net" target="_blank" rel="noopener">MyMemory</a></p>
+    <p>KeyAnime · Laboratórios de Informática 2026/2027</p>
+  </footer>
 
-  <!-- MODAL DA FICHA DO ANIME (8 campos obrigatórios + Marca + Avaliação) -->
   <div id="anime-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
     <div class="modal-box">
-      <button id="modal-fechar" class="modal-close" aria-label="Fechar ficha">&times;</button>
+      <button type="button" id="modal-fechar" class="modal-close" aria-label="Fechar ficha">&times;</button>
       <div id="modal-conteudo"></div>
     </div>
   </div>
 
-  <!-- Scripts modulares por área (conforme Fase 0 do plano) -->
+  <div id="conta-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="conta-titulo">
+    <div class="modal-box modal-conta">
+      <button type="button" id="conta-fechar" class="modal-close" aria-label="Fechar">&times;</button>
+      <h2 id="conta-titulo">Entrar</h2>
+      <label for="campo-nome">Nome ou email</label>
+      <input id="campo-nome" autocomplete="username">
+      <label for="campo-palavra">Palavra-passe (mínimo 4 caracteres)</label>
+      <input id="campo-palavra" type="password" autocomplete="current-password">
+      <p id="conta-erro" role="alert"></p>
+      <button type="button" id="btn-conta-ok" class="btn btn-primary">Entrar</button>
+      <p class="conta-troca"><span id="conta-pergunta">Ainda não tem conta?</span>
+        <button type="button" id="btn-conta-modo" class="ligacao">Clique aqui</button></p>
+      <p class="conta-aviso">A conta fica guardada só neste navegador. Noutro dispositivo ou navegador não vai aparecer.</p>
+    </div>
+  </div>
+
+  <div id="exportar-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="exp-titulo">
+    <div class="modal-box modal-conta">
+      <button type="button" id="exp-fechar" class="modal-close" aria-label="Fechar">&times;</button>
+      <h2 id="exp-titulo">Exportar dados</h2>
+      <fieldset aria-label="Dados a exportar">
+        <label class="exp-opcao"><input type="checkbox" id="exp-todos" checked> <strong>Todos</strong></label>
+        <div id="exp-seccoes"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Formato</legend>
+        <div class="exp-formatos">
+          <label class="exp-opcao"><input type="radio" name="exp-formato" value="pdf" checked> PDF</label>
+          <label class="exp-opcao"><input type="radio" name="exp-formato" value="json"> JSON</label>
+        </div>
+      </fieldset>
+      <p id="exp-erro" role="alert"></p>
+      <div class="perfil-acoes">
+        <button type="button" id="exp-confirmar" class="btn btn-primary">Exportar</button>
+        <button type="button" id="exp-cancelar" class="btn btn-secondary">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="impressao"></div>
+
+  <script src="js/config.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/conta.js"></script>
+  <script src="js/traducao.js"></script>
   <script src="js/catalogo.js"></script>
   <script src="js/descoberta.js"></script>
   <script src="js/sugestoes.js"></script>
