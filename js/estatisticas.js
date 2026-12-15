@@ -1,93 +1,82 @@
-function renderPerfilEEstatisticas() {
-  const sessions = KeyStorage.getSessions();
-  const marks = KeyStorage.getUserMarks();
-  const catalog = KeyStorage.getCatalogCache();
+// Estatísticas (RF.13), exportação (RF.14) e arranque
+const CONFIRMACOES = [
+  // Cores validadas para o fundo escuro (separação para daltonismo); "sem confirmação" é neutro
+  { chave: "ja_vi", nome: "Já vi", cor: "#338ced" },
+  { chave: "quero_ver", nome: "Quero ver", cor: "#e76624" },
+  { chave: "nao_era", nome: "Não era o que pretendia", cor: "#00a888" },
+  { chave: null, nome: "Sem confirmação", cor: "#6b7280" }
+];
 
-  const totalSessions = sessions.length;
-  const totalSuggestions = sessions.reduce((acc, s) => acc + s.suggestions.length, 0);
-  const totalJaVi = Object.values(marks).filter(m => m.status === "ja_vi").length;
-  const pctJaVi = catalog.length > 0 ? Math.round((totalJaVi / catalog.length) * 100) : 0;
+const pct = (n, total) => (total ? Math.round(n / total * 1000) / 10 : 0); // uma casa decimal
+const numero = v => v.toLocaleString("pt-PT");
 
-  document.getElementById("stat-sessoes").textContent = totalSessions;
-  document.getElementById("stat-sugestoes").textContent = totalSuggestions;
-  document.getElementById("stat-percentagem").textContent = `${pctJaVi}%`;
-  document.getElementById("stat-javi-total").textContent = totalJaVi;
-
-  renderPerfilList();
-}
-
-function downloadFile(filename, content, mimeType) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
-function escapeCSV(value) {
-  const str = (value ?? "").toString();
-  if (str.includes(",") || str.includes('"') || str.includes("\n")) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
-}
-
-function initEstatisticas() {
-  // RF.14: Exportação JSON
-  document.getElementById("btn-export-json").addEventListener("click", () => {
-    const payload = {
-      exportedAt: new Date().toISOString(),
-      marks: KeyStorage.getUserMarks(),
-      sessions: KeyStorage.getSessions()
-    };
-    downloadFile("keyanime-dados.json", JSON.stringify(payload, null, 2), "application/json;charset=utf-8");
+function calcularEstatisticas() {
+  const { sessoes, marcas, avaliacoes } = Conta.dados();
+  const sugestoes = sessoes.flatMap(s => s.sugestoes || []);
+  const total = sugestoes.length;
+  const confirmacoes = CONFIRMACOES.map(c => {
+    const n = sugestoes.filter(s => (s.confirmacao || null) === c.chave).length;
+    return { nome: c.nome, total: n, percentagem: pct(n, total) };
   });
-
-  // RF.14: Exportação CSV com cabeçalho e escape de vírgulas/aspas
-  document.getElementById("btn-export-csv").addEventListener("click", () => {
-    const marks = KeyStorage.getUserMarks();
-    const catalog = KeyStorage.getCatalogCache();
-    const rows = [["ID_MAL", "Titulo", "Estado", "Data", "Avaliacao", "Comentario"]];
-
-    Object.entries(marks).forEach(([id, m]) => {
-      const anime = catalog.find(a => a.id === Number(id));
-      rows.push([
-        escapeCSV(id),
-        escapeCSV(anime ? anime.title : "Desconhecido"),
-        escapeCSV(statusLabel(m.status)),
-        escapeCSV(m.date),
-        escapeCSV(m.rating),
-        escapeCSV(m.comment)
-      ]);
-    });
-
-    const csvString = rows.map(r => r.join(",")).join("\n");
-    downloadFile("keyanime-diario.csv", "\uFEFF" + csvString, "text/csv;charset=utf-8");
-  });
-
-  // RF.14: Impressão / PDF via folha de estilos @media print
-  document.getElementById("btn-export-pdf").addEventListener("click", () => {
-    window.print();
-  });
+  const contagem = {};
+  sugestoes.forEach(s => (s.generos || []).forEach(g => { contagem[g] = (contagem[g] || 0) + 1; }));
+  const notas = Object.values(avaliacoes).map(a => a.nota);
+  return {
+    sessoes: sessoes.length,
+    sugestoes: total,
+    confirmacoes,
+    // Enunciado: percentagem de objetos apresentados por categoria
+    porGenero: Object.entries(contagem).sort((a, b) => b[1] - a[1])
+      .map(([g, n]) => ({ genero: GENEROS[g] || g, total: n, percentagem: pct(n, total) })),
+    porEstado: Object.entries(ESTADOS).map(([k, nome]) => ({ nome, total: Object.values(marcas).filter(m => m.estado === k).length })),
+    criticas: notas.length
+  };
 }
 
-function refreshAllViews() {
-  renderDescoberta();
-  renderCatalogFromLocal();
-  renderPerfilEEstatisticas();
+// Barras horizontais com o valor escrito ao lado (não depende só da cor)
+function graficoBarras(itens, sufixo = "") {
+  const max = Math.max(1, ...itens.map(i => i.valor));
+  return `<div class="grafico-barras" role="table">${itens.map(i => `
+    <div class="gb-linha" role="row" title="${esc(i.nome)}: ${numero(i.valor)}${sufixo}">
+      <span class="gb-nome" role="rowheader">${esc(i.nome)}</span>
+      <span class="gb-pista" role="presentation"><span class="gb-barra" style="width:${i.valor / max * 100}%"></span></span>
+      <span class="gb-valor" role="cell">${numero(i.valor)}${sufixo}</span>
+    </div>`).join("")}</div>`;
 }
 
-// Arranque da Aplicação
-document.addEventListener("DOMContentLoaded", () => {
-  KeyStorage.checkQuotaWarning();
-  initCatalogo();
-  initDescoberta();
-  initSugestoes();
-  initPessoal();
-  initEstatisticas();
-  refreshAllViews();
-});
+// Barra empilhada a 100%: parte de um todo, com legenda e percentagens
+function graficoEmpilhado(itens) {
+  const com = itens.filter(i => i.total > 0);
+  return `
+    <div class="ge-barra" role="img" aria-label="${itens.map(i => `${i.nome} ${numero(i.percentagem)}%`).join(", ")}">
+      ${com.map(i => `<span style="flex:${i.total};background:${i.cor}" title="${esc(i.nome)}: ${i.total} (${numero(i.percentagem)}%)"></span>`).join("")}
+    </div>
+    <ul class="ge-legenda">${itens.map(i => `<li><span class="ge-cor" style="background:${i.cor}"></span>${esc(i.nome)} <strong>${numero(i.percentagem)}%</strong></li>`).join("")}</ul>`;
+}
+
+function renderEstatisticas() {
+  const e = calcularEstatisticas();
+  const vazio = texto => `<p class="muted">${texto}</p>`;
+  const semSessoes = fim => `<p class="aviso-acao">Faz uma sessão "<button type="button" class="ligacao-vermelha" data-ir-agora>Anime para agora</button>" para veres ${fim}</p>`;
+  const cartao = (nome, valor, detalhe = "") =>
+    `<div class="stat-card"><span class="stat-label">${nome}</span><strong class="stat-value">${valor}</strong>${detalhe ? `<span class="stat-label">${detalhe}</span>` : ""}</div>`;
+
+  document.getElementById("stat-sessoes").textContent = e.sessoes;
+  document.getElementById("stat-sugestoes").textContent = e.sugestoes;
+  document.getElementById("stats-percentagens").innerHTML = e.confirmacoes.slice(0, 3)
+    .map(c => cartao(c.nome, numero(c.percentagem) + "%")).join("");
+  document.getElementById("grafico-confirmacoes").innerHTML = e.sugestoes
+    ? graficoEmpilhado(e.confirmacoes.map((c, i) => ({ ...c, cor: CONFIRMACOES[i].cor })))
+    : semSessoes("o gráfico");
+  document.getElementById("tabela-generos").innerHTML = e.porGenero.length
+    ? graficoBarras(e.porGenero.map(g => ({ nome: g.genero, valor: g.total })))
+    : semSessoes("a distribuição");
+
+  document.getElementById("stats-animes").innerHTML = [
+    ...e.porEstado.map(s => cartao(s.nome, s.total)),
+    cartao("Críticas", e.criticas)
+  ].join("");
+  document.getElementById("grafico-estados").innerHTML = e.porEstado.some(s => s.total)
+    ? graficoBarras(e.porEstado.map(s => ({ nome: s.nome, valor: s.total })))
+    : vazio("Ainda não marcaste nenhum anime.");
+}
