@@ -97,3 +97,103 @@ function converterTenrai(m) {
     imagem: m.images?.jpg?.large_image_url || m.images?.jpg?.image_url || ""
   };
 }
+
+
+
+
+const Api = {
+  cache: new Map(),
+  fonte: "AniList",
+
+  carregarCache() {
+    ["cache", "cache_data", "destaques"].forEach(k => localStorage.removeItem(PREFIXO + k)); // versão anterior
+    Store.ler(CHAVES.CACHE, []).forEach(a => this.cache.set(a.id, a));
+  },
+
+  guardarNaCache(lista) {
+    this.cache.forEach((a, id) => { if (a.exemplo) this.cache.delete(id); });
+    lista.forEach(a => { this.cache.delete(a.id); this.cache.set(a.id, a); });
+    while (this.cache.size > CONFIG.MAX_CACHE) this.cache.delete(this.cache.keys().next().value);
+    Store.guardarCache([...this.cache.values()]);
+  },
+
+  async pedir(variaveis) {
+    const v = { page: 1, perPage: CONFIG.RESULTADOS_POR_PAGINA, sort: ["POPULARITY_DESC"], ...variaveis };
+    let resultado;
+    if (this.fonte === "AniList") {
+      try {
+        resultado = await this.pedirAniList(v);
+      } catch {
+        resultado = await this.pedirTenrai(v);
+        this.fonte = "Tenrai"; // não volta a tentar a AniList até recarregar a página
+      }
+    } else {
+      resultado = await this.pedirTenrai(v);
+    }
+    this.guardarNaCache(resultado.animes);
+    return resultado;
+  },
+
+  async pedirAniList(v) {
+    const resposta = await fetch(CONFIG.API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ query: QUERY, variables: v })
+    });
+    const json = await resposta.json().catch(() => null);
+    if (!resposta.ok || !json?.data?.Page) {
+      throw new Error(json?.errors?.[0]?.message || `erro ${resposta.status}`);
+    }
+    const pagina = json.data.Page;
+    return { animes: pagina.media.map(converterAnime), haMais: pagina.pageInfo.hasNextPage };
+  },
+
+  async pedirTenrai(v) {
+    const p = new URLSearchParams({ page: v.page, limit: v.perPage, sfw: "true" });
+    if (v.search) p.set("q", v.search);
+    else {
+      p.set("order_by", v.sort[0] === "SCORE_DESC" ? "score" : "members");
+      p.set("sort", "desc");
+    }
+    if (v.genre) p.set("genres", GENEROS_MAL[v.genre]);
+    // "Série" junta vários tipos: nesse caso o filtro é feito no navegador
+    if (v.formats?.length === 1) p.set("type", { MOVIE: "movie", OVA: "ova", SPECIAL: "special" }[v.formats[0]]);
+    if (v.desde) {
+      const ano = v.desde / 10000;
+      p.set("start_date", `${ano}-01-01`);
+      p.set("end_date", `${ano}-12-31`);
+    }
+    await new Promise(r => setTimeout(r, CONFIG.PAUSA_PEDIDOS_MS));
+    const resposta = await fetch(`${CONFIG.TENRAI_URL}/anime?${p}`);
+    if (!resposta.ok) throw new Error(`erro ${resposta.status}`);
+    const json = await resposta.json();
+    return { animes: json.data.map(converterTenrai), haMais: !!json.pagination?.has_next_page };
+  },
+
+  async destaques() {
+    const { animes } = await this.pedir({ perPage: CONFIG.NUM_DESTAQUES });
+    Store.escrever(CHAVES.DESTAQUES, animes.map(a => a.id));
+    return animes;
+  },
+
+  usarExemplos() {
+    if (this.cache.size === 0) EXEMPLOS.forEach(a => this.cache.set(a.id, a));
+  },
+
+  destaquesEmCache() {
+    const guardados = Store.ler(CHAVES.DESTAQUES, []).map(id => this.cache.get(id)).filter(Boolean);
+    return guardados.length ? guardados : [...this.cache.values()].filter(a => a.exemplo);
+  },
+
+  // RNF.5: o conjunto é pedido sem qualquer dado pessoal; as sugestões são filtradas no navegador
+  async prepararConjunto() {
+    const quando = Store.ler(CHAVES.CONJUNTO, 0);
+    if (Date.now() - quando < CONFIG.CACHE_HORAS * 3600000 && this.cache.size >= 100) return;
+    const pedidos = [];
+    for (let p = 1; p <= CONFIG.PAGINAS_POPULARES; p++) pedidos.push({ page: p });
+    for (let p = 1; p <= CONFIG.PAGINAS_MELHORES; p++) pedidos.push({ page: p, sort: ["SCORE_DESC"] });
+    pedidos.push({ formats: ["MOVIE"] });
+    for (const v of pedidos) await this.pedir(v);
+    Store.escrever(CHAVES.CONJUNTO, Date.now());
+  }
+};
