@@ -1,66 +1,54 @@
-const FEATURED_IDS = [5114, 52991, 1, 9253, 16498, 32281];
+// Página inicial (RF.4) e navegação
+function recomendacoes() {
+  const { marcas } = Conta.dados();
+  const peso = {};
+  Object.values(marcas)
+    .filter(m => m.estado === "ja_vi" || m.estado === "a_ver")
+    .forEach(m => m.anime.generos.forEach(g => { peso[g] = (peso[g] || 0) + 1; }));
+  const pontos = a => a.generos.reduce((s, g) => s + (peso[g] || 0), 0) / Math.max(1, a.generos.length);
+
+  // Não inclui nada já marcado como "Já vi" ou "A ver"
+  return [...Api.cache.values()]
+    .filter(a => !temMarca(a, ["ja_vi", "a_ver"]))
+    .sort((a, b) => pontos(b) - pontos(a) || b.popularidade - a.popularidade)
+    .slice(0, CONFIG.NUM_RECOMENDACOES);
+}
 
 function renderDescoberta() {
-  const catalog = KeyStorage.getCatalogCache();
-
-  // 6 Destaques fixos (RF.4)
-  const destaques = FEATURED_IDS
-    .map(id => catalog.find(a => a.id === id))
-    .filter(Boolean);
-
-  document.getElementById("destaques-grid").innerHTML = destaques.map(createAnimeCardHTML).join("");
-
-  // 10 Animes em Alta ordenados por popularidade descendente (RF.4)
-  const trending = [...catalog]
-    .sort((a, b) => (b.popularity || 0) - (a.popularity || 0))
-    .slice(0, 10);
-
-  document.getElementById("trending-grid").innerHTML = trending.map(createAnimeCardHTML).join("");
+  const destaques = Api.destaquesEmCache();
+  document.getElementById("destaques-grid").innerHTML = destaques.length
+    ? destaques.map(a => cartaoAnime(a)).join("")
+    : `<p class="muted">Ainda não há destaques disponíveis.</p>`;
+  document.getElementById("recomendacoes-grid").innerHTML =
+    Conta.ativa() ? recomendacoes().map(a => cartaoAnime(a)).join("") : "";
 }
 
-async function syncInitialJikanData() {
-  const statusEl = document.getElementById("api-status");
+async function sincronizar() {
+  const estado = document.getElementById("api-status");
   try {
-    const res = await fetch(`${JIKAN_BASE}/top/anime?filter=bypopularity&limit=25&sfw=true`);
-    if (!res.ok) throw new Error("API limit");
-    const json = await res.json();
-    if (Array.isArray(json.data)) {
-      const mapped = json.data.map(mapJikanItem);
-      KeyStorage.mergeCatalogCache(mapped);
-      renderDescoberta();
-      renderCatalogFromLocal();
-      statusEl.textContent = "Jikan API (MAL) sincronizada";
-    }
-  } catch {
-    statusEl.textContent = "Cache local ativo (< 300 ms)";
+    await Api.destaques();
+    renderDescoberta();
+    renderCatalogo();
+    await Api.prepararConjunto();
+    estado.textContent = `Dados atualizados: ${Api.fonte}`;
+  } catch (erro) {
+    Api.usarExemplos();
+    const exemplos = [...Api.cache.values()].some(a => a.exemplo);
+    estado.textContent = exemplos ? "Sem ligação: a mostrar 6 animes de exemplo" : "Sem ligação: dados guardados";
+    Store.avisar(`A AniList e a Tenrai não responderam (${erro.message}). Se abriste o ficheiro numa pré-visualização (WhatsApp, Mail, Ficheiros), abre-o no Safari, Chrome ou Firefox.`);
+    reiniciarQuestionario();
   }
+  renderDescoberta();
+  renderCatalogo();
 }
 
-function switchTab(tabName) {
-  document.querySelectorAll(".nav-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.tab === tabName);
-  });
-  document.querySelectorAll(".tab-panel").forEach(p => {
-    p.classList.toggle("active", p.id === `tab-${tabName}`);
-  });
-  if (tabName === "perfil" && typeof renderPerfilEEstatisticas === "function") {
-    renderPerfilEEstatisticas();
-  }
+function mudarSeparador(nome) {
+  if (nome === "perfil" && !Conta.ativa()) return abrirConta();
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === nome));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${nome}`));
+  window.scrollTo(0, 0);
 }
 
 function initDescoberta() {
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-  });
-
-  document.querySelectorAll("[data-goto]").forEach(btn => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.goto));
-  });
-
-  document.getElementById("fab-quick-add").addEventListener("click", () => {
-    switchTab("agora");
-  });
-
-  renderDescoberta();
-  syncInitialJikanData();
+  document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => mudarSeparador(b.dataset.tab)));
 }
