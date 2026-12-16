@@ -8,7 +8,937 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css" />
+  <style>
+:root {
+  --bg-deep: #111317;      /* Grafite Profundo */
+  --bg-surface: #1A1E24;   /* Cinza Carvão */
+  --bg-elevated: #232830;
+  --accent-red: #C8102E;   /* Vermelho Carmesim */
+  --accent-red-hover: #a50d26;
+  --text-paper: #F3EFE6;   /* Branco Papel */
+  --text-muted: #A6AAB2;
+  --border-subtle: #2D333D;
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  background-color: var(--bg-deep);
+  color: var(--text-paper);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  line-height: 1.5;
+  overflow-x: hidden; /* RNF.4: Sem scroll horizontal a 360px */
+  min-width: 320px;
+}
+
+.container {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 14px;
+}
+
+/* Topbar */
+.topbar {
+  background-color: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-paper);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-title {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.brand-title .thin {
+  font-weight: 400;
+}
+
+.brand-sub {
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.nav-btn {
+  background: transparent;
+  color: var(--text-paper);
+  border: 1px solid transparent;
+  padding: 7px 11px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.nav-btn:hover {
+  background: var(--bg-elevated);
+}
+
+.nav-btn.active {
+  background-color: var(--accent-red); /* Contraste Branco Papel (#F3EFE6) sobre #C8102E > 5.4:1 */
+  color: var(--text-paper);
+}
+
+/* Alerta Storage */
+.storage-alert {
+  background-color: var(--accent-red);
+  color: var(--text-paper);
+  padding: 10px 16px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.main-content {
+  padding-top: 20px;
+  padding-bottom: 84px;
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* Hero & Pills (referência visual) */
+.hero-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-paper);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.dot-red {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--accent-red);
+  display: inline-block;
+}
+
+.hero-card h1 {
+  font-size: 1.4rem;
+  margin-bottom: 6px;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Botões */
+.btn {
+  border: none;
+  border-radius: 7px;
+  padding: 10px 16px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s, background 0.15s;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+}
+
+.btn-primary {
+  background-color: var(--accent-red);
+  color: var(--text-paper);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-red-hover);
+}
+
+.btn-secondary {
+  background-color: var(--bg-elevated);
+  color: var(--text-paper);
+  border: 1px solid var(--border-subtle);
+}
+
+.btn-secondary:hover {
+  border-color: var(--text-paper);
+}
+
+/* Cabeçalhos de Secção */
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 22px 0 14px;
+}
+
+.section-header h2, .section-header h3 {
+  font-size: 1.18rem;
+}
+
+.badge-info {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  padding: 3px 9px;
+  border-radius: 99px;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.small-text {
+  font-size: 0.84rem;
+  margin-bottom: 10px;
+}
+
+/* Grelha de Animes (responsiva a 360px) */
+.anime-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .anime-grid {
+    grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+    gap: 18px;
+  }
+}
+
+.anime-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.anime-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-red);
+}
+
+.anime-cover-wrap {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  background-color: var(--bg-elevated);
+  cursor: pointer;
+}
+
+.anime-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-score {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background-color: rgba(17, 19, 23, 0.9);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-paper);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.card-status-tag {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background-color: var(--accent-red);
+  color: var(--text-paper);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.anime-card-body {
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.anime-title {
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.anime-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Barra de Filtros */
+.filters-bar {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 130px;
+  flex: 1;
+}
+
+.filter-group.grow {
+  flex: 2;
+  min-width: 210px;
+}
+
+.filter-group label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+input, select, textarea {
+  background-color: var(--bg-deep);
+  color: var(--text-paper);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  width: 100%;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--accent-red);
+  border-color: transparent;
+}
+
+.empty-state {
+  background-color: var(--bg-surface);
+  border: 1px dashed var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 32px 16px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--text-paper);
+}
+
+/* Quiz "Anime para agora" */
+.card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.quiz-question {
+  margin-bottom: 16px;
+}
+
+.quiz-question > label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.radio-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.radio-pills label {
+  background-color: var(--bg-deep);
+  border: 1px solid var(--border-subtle);
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-size: 0.86rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.radio-pills input[type="radio"] {
+  width: auto;
+  accent-color: var(--accent-red);
+}
+
+.confirm-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-item {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  font-size: 0.88rem;
+}
+
+/* Estatísticas & Perfil */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  font-size: 1.55rem;
+  color: var(--text-paper);
+}
+
+.export-actions, .pill-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pill-filter {
+  background-color: var(--bg-surface);
+  color: var(--text-paper);
+  border: 1px solid var(--border-subtle);
+  padding: 5px 11px;
+  border-radius: 99px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.pill-filter.active {
+  background-color: var(--accent-red);
+  border-color: var(--accent-red);
+}
+
+.profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.profile-row {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Modal Ficha */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(11, 13, 16, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  z-index: 100;
+}
+
+.modal-box {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 20px;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: var(--bg-deep);
+  color: var(--text-paper);
+  border: 1px solid var(--border-subtle);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.sheet-header {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 540px) {
+  .sheet-header {
+    flex-direction: row;
+  }
+}
+
+.sheet-poster {
+  width: 140px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.sheet-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+  background-color: var(--bg-deep);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  font-size: 0.86rem;
+}
+
+.personal-box {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 14px;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.status-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.status-btn.selected {
+  background-color: var(--accent-red);
+  border-color: var(--accent-red);
+}
+
+/* RNF.4: áreas de toque de pelo menos 44x44px */
+button, input, select, .radio-pills label { min-height: 44px; min-width: 44px; }
+.modal-close { width: 44px; height: 44px; }
+button.anime-cover-wrap { border: 0; padding: 0; width: 100%; }
+.anime-title, .profile-row strong { overflow-wrap: anywhere; }
+.account-bar form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.account-bar input { width: auto; flex: 1 1 130px; }
+.card > * + *, #form-avaliacao > * + * { margin-top: 10px; }
+.sheet-fields dt { font-weight: 700; }
+table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+th, td { text-align: left; padding: 6px; border-bottom: 1px solid var(--border-subtle); overflow-wrap: anywhere; }
+.barra { display: block; height: 10px; background: var(--accent-red); border-radius: 3px; }
+#btn-mais { display: block; margin: 16px auto 0; }
+#impressao { display: none; }
+
+/* Conta */
+.topo-conta { display: flex; margin-left: auto; }
+.avatar-mini { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--accent-red); color: var(--text-paper); font-weight: 800; cursor: pointer; }
+.modal-conta { max-width: 380px; display: flex; flex-direction: column; gap: 10px; }
+.conta-troca { text-align: center; }
+.conta-aviso { text-align: center; font-size: 0.8rem; color: var(--text-muted); border-top: 1px solid var(--linha); padding-top: 10px; }
+.ligacao { background: none; border: 0; color: var(--text-paper); text-decoration: underline; cursor: pointer; font: inherit; }
+@media (max-width: 900px) { .nav-links { order: 3; width: 100%; } }
+/* Decisão binária */
+/* Perfil */
+.perfil { max-width: 720px; margin: 0 auto; }
+.perfil-capa { height: 130px; border-radius: var(--radius); background: linear-gradient(120deg, var(--accent-red), var(--bg-surface) 70%); }
+.perfil-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 10px; margin-top: -44px; padding: 0 12px; }
+.avatar { width: 92px; height: 92px; border-radius: 50%; border: 4px solid var(--bg-deep); background: var(--bg-elevated); display: grid; place-items: center; font-size: 2.2rem; font-weight: 800; }
+.perfil-acoes { display: flex; gap: 8px; }
+.perfil h2 { margin-top: 10px; }
+.perfil-contadores { display: flex; flex-wrap: wrap; gap: 18px; margin: 12px 0; }
+#perfil-editar { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+#perfil-editar > * + * { margin-top: 0; }
+#editar-erro:empty { display: none; }
+#tab-agora > #painel-estatisticas { margin-top: 28px; }
+.perfil-tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--border-subtle); margin: 12px 0; }
+.perfil-tabs button { flex: 1 0 auto; font-size: 0.8rem; white-space: nowrap; padding: 0 6px; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--text-muted); font-weight: 700; cursor: pointer; }
+.perfil-tabs button.active { color: var(--text-paper); border-bottom-color: var(--accent-red); }
+.vazio { grid-column: 1 / -1; text-align: center; padding: 24px; }
+.publicacao { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-subtle); overflow-wrap: anywhere; }
+.publicacao img { width: 64px; height: 96px; object-fit: cover; border-radius: 6px; }
+.publicacao-capa { flex-shrink: 0; border: 0; padding: 0; background: none; cursor: pointer; }
+.publicacao-texto { flex: 1; min-width: 0; }
+.publicacao-texto p { margin-bottom: 4px; }
+.publicacao-titulo { background: none; border: 0; padding: 0; min-height: 0; min-width: 0; text-align: left; color: var(--text-paper); font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; overflow-wrap: anywhere; }
+.publicacao-titulo:hover { text-decoration: underline; }
+.publicacao-nota { flex-shrink: 0; align-self: center; white-space: nowrap; }
+#painel-estatisticas h3 { margin: 8px 0 12px; }
+#painel-estatisticas .export-actions { margin-top: 14px; }
+
+/* Questionário "Anime para agora" */
+.quiz-topo { display: flex; justify-content: space-between; align-items: center; }
+.quiz-voltar { background: none; border: 0; color: var(--text-muted); font-weight: 600; cursor: pointer; padding: 0 4px; }
+.quiz-voltar:hover { color: var(--text-paper); }
+.quiz-progresso { height: 4px; background: var(--bg-elevated); border-radius: 4px; overflow: hidden; }
+.quiz-progresso span { display: block; height: 100%; background: var(--accent-red); transition: width 0.2s; }
+.quiz-centro { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; padding: 28px 0 8px; }
+.quiz-pergunta { font-size: 1.5rem; max-width: 30ch; }
+.quiz-opcoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; width: 100%; max-width: 640px; }
+.quiz-opcoes.binaria { grid-template-columns: 1fr 1fr; max-width: 460px; }
+.quiz-opcao { min-height: 70px; padding: 12px; border-radius: var(--radius); border: 2px solid var(--border-subtle); background: var(--bg-elevated); color: var(--text-paper); font-size: 1.05rem; font-weight: 700; cursor: pointer; }
+.quiz-opcoes.binaria .quiz-opcao { min-height: 100px; font-size: 1.35rem; }
+.quiz-opcao:hover, .quiz-opcao:focus-visible { border-color: var(--accent-red); background: var(--bg-deep); }
+.quiz-saltar { background: none; border: 0; color: var(--text-muted); text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.9rem; }
+.quiz-saltar:hover { color: var(--text-paper); }
+
+/* Avaliação: blocos de 1 a 10 */
+.notas-escolha { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 320px; }
+.notas-escolha button { border-radius: 8px; border: 1px solid var(--border-subtle); background: var(--bg-deep); color: var(--text-paper); font-weight: 700; font-size: 1rem; cursor: pointer; }
+.notas-escolha button:hover { border-color: var(--text-paper); }
+.notas-escolha button.escolhida { background: var(--accent-red); border-color: var(--accent-red); }
+.nota-bloco { display: inline-grid; place-items: center; min-width: 34px; height: 34px; border-radius: 8px; background: var(--accent-red); font-weight: 800; }
+
+/* Pesquisas recentes */
+.pesquisa-caixa { position: relative; }
+.pesquisas-lista { position: absolute; top: 100%; left: 0; right: 0; z-index: 20; margin-top: 4px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 8px; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); overflow: hidden; }
+.pesquisas-titulo { padding: 8px 12px 4px; font-size: 0.75rem; color: var(--text-muted); }
+.pesquisas-lista button { display: block; width: 100%; text-align: left; padding: 0 12px; background: none; border: 0; color: var(--text-paper); cursor: pointer; font: inherit; }
+.pesquisas-lista button:hover, .pesquisas-lista button:focus-visible { background: var(--bg-elevated); }
+
+/* Marca ativa na ficha */
+.marca-btn.selected { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-paper); }
+
+/* Contador do comentário: só visível ao escrever */
+.campo-contador { position: relative; }
+.campo-contador input { padding-right: 64px; }
+.contador { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 0.72rem; color: var(--text-muted); pointer-events: none; opacity: 0; }
+.campo-contador:focus-within .contador { opacity: 1; }
+
+/* Estatísticas e gráficos */
+.stats-bloco { padding: 4px 0 18px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 16px; }
+.stats-bloco h4 { margin: 18px 0 8px; font-size: 0.95rem; }
+.stats-bloco .stats-grid { margin-bottom: 8px; }
+.grafico-barras { display: flex; flex-direction: column; gap: 6px; }
+.gb-linha { display: grid; grid-template-columns: minmax(80px, 150px) 1fr 52px; align-items: center; gap: 10px; font-size: 0.86rem; }
+.gb-nome { overflow-wrap: anywhere; }
+.gb-pista { height: 14px; }
+.gb-barra { display: block; height: 100%; min-width: 2px; background: var(--accent-red); border-radius: 0 4px 4px 0; }
+.gb-valor { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gb-linha:hover .gb-nome, .gb-linha:hover .gb-valor { color: var(--text-paper); text-decoration: underline; }
+.ge-barra { display: flex; gap: 2px; height: 22px; border-radius: 4px; overflow: hidden; margin: 10px 0 8px; }
+.ge-barra span { min-width: 2px; }
+.ge-legenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.84rem; }
+.ge-legenda li { display: flex; align-items: center; gap: 6px; }
+.ge-cor { width: 12px; height: 12px; border-radius: 3px; }
+
+/* Janela de exportação */
+#exportar-modal fieldset { border: 0; display: flex; flex-direction: column; gap: 2px; }
+#exportar-modal legend { font-weight: 700; margin-bottom: 4px; }
+#exp-seccoes { display: flex; flex-direction: column; gap: 2px; padding-left: 26px; }
+.exp-opcao { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.exp-opcao input { width: 20px; height: 20px; min-width: 20px; min-height: 20px; accent-color: var(--accent-red); }
+.exp-formatos { display: flex; gap: 18px; flex-wrap: wrap; }
+#exp-erro:empty { display: none; }
+
+.historico-btn { display: block; margin: 28px auto 12px; }
+
+/* ===== Estética: letras arredondadas e caixas mais suaves ===== */
+:root {
+  --font-titulo: "M PLUS Rounded 1c", ui-rounded, "Nunito", system-ui, sans-serif;
+  --font-texto: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r-grande: 20px;
+  --r-medio: 14px;
+  --r-pequeno: 10px;
+  --linha: rgba(255, 255, 255, 0.07);
+  --brilho: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --bg-hover: #2A303A;
+  --anel: 0 0 0 3px rgba(200, 16, 46, 0.45);
+}
+html, body { font-family: var(--font-texto); font-size: 16px; letter-spacing: 0.005em; }
+button { font-family: inherit; }
+h1, h2, h3, h4, .brand-title, .stat-value, .quiz-pergunta, .btn, .nav-btn, .quiz-opcao, .perfil h2, .avatar, .avatar-mini, .nota-bloco, .notas-escolha button {
+  font-family: var(--font-titulo);
+}
+h2 { font-weight: 800; letter-spacing: -0.01em; }
+h3 { font-weight: 700; }
+.muted, .stat-label, .anime-meta { color: var(--text-muted); }
+
+/* Barra de topo */
+.topbar { background: rgba(26, 30, 36, 0.92); backdrop-filter: saturate(140%) blur(8px); border-bottom-color: var(--linha); }
+.brand-title { font-weight: 800; }
+.nav-links { background: var(--bg-deep); border: 1px solid var(--linha); border-radius: 999px; padding: 4px; gap: 2px; }
+.nav-btn { border-radius: 999px; padding: 0 16px; font-weight: 700; }
+.nav-btn:hover { background: var(--bg-elevated); }
+.nav-btn.active { background: var(--accent-red); color: var(--text-paper); }
+@media (max-width: 900px) { .nav-links { overflow-x: auto; justify-content: flex-start; } .nav-btn { white-space: nowrap; } }
+
+/* Botões */
+.btn { border-radius: var(--r-medio); padding: 0 20px; font-weight: 700; letter-spacing: 0.01em; transition: background-color 0.15s, border-color 0.15s, transform 0.1s; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--accent-red); border: 1px solid transparent; box-shadow: 0 4px 14px rgba(200, 16, 46, 0.25); }
+.btn-primary:hover { background: var(--accent-red-hover); }
+.btn-secondary { background: var(--bg-elevated); border: 1px solid var(--linha); box-shadow: var(--brilho); }
+.btn-secondary:hover { background: var(--bg-hover); border-color: rgba(255, 255, 255, 0.14); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: none; box-shadow: var(--anel); }
+
+/* Campos */
+input, select, textarea { border-radius: var(--r-medio); background: var(--bg-deep); border: 1px solid var(--linha); font-family: var(--font-texto); font-size: 0.95rem; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent-red); box-shadow: var(--anel); }
+.filters-bar { border-radius: var(--r-grande); border: 1px solid var(--linha); background: var(--bg-surface); box-shadow: var(--brilho); }
+.filter-group label, #perfil-editar label, .modal-conta label { font-weight: 700; font-size: 0.85rem; }
+
+/* Caixas */
+.card, .stat-card, .history-item, .personal-box, .empty-state {
+  border-radius: var(--r-grande); border: 1px solid var(--linha); background: var(--bg-surface); box-shadow: var(--brilho);
+}
+.stat-card { padding: 16px 18px; gap: 2px; }
+.stat-value { font-size: 1.9rem; font-weight: 800; color: var(--text-paper); }
+.stats-bloco { border-bottom-color: var(--linha); }
+.badge-info { border-radius: 999px; font-weight: 700; }
+.pill-filter { border-radius: 999px; }
+.storage-alert { border-radius: 0 0 var(--r-medio) var(--r-medio); font-weight: 700; }
+
+/* Cartões de anime */
+.anime-grid { gap: 18px; }
+.anime-card { border-radius: var(--r-grande); border: 1px solid var(--linha); background: var(--bg-surface); overflow: hidden; transition: transform 0.18s, border-color 0.18s; }
+.anime-card:hover { transform: translateY(-3px); border-color: rgba(200, 16, 46, 0.55); }
+.anime-cover-wrap { border-radius: 0; }
+.card-score, .card-status-tag { border-radius: 999px; font-family: var(--font-titulo); font-weight: 700; backdrop-filter: blur(6px); }
+.anime-title { font-family: var(--font-titulo); font-weight: 700; line-height: 1.3; }
+.confirm-actions .btn { border-radius: var(--r-pequeno); }
+
+/* Janelas */
+.modal-backdrop { background: rgba(8, 9, 12, 0.72); backdrop-filter: blur(4px); }
+.modal-box { border-radius: 24px; border: 1px solid var(--linha); background: var(--bg-surface); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), var(--brilho); }
+.modal-close { border-radius: 50%; background: var(--bg-elevated); border: 1px solid var(--linha); }
+.sheet-poster { border-radius: var(--r-medio); }
+.sheet-header > div { flex: 1; min-width: 0; }
+.ficha-titulo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-right: 48px; }
+.ficha-score { flex-shrink: 0; background: var(--accent-red); color: var(--text-paper); font-family: var(--font-titulo); font-weight: 800; border-radius: 999px; padding: 4px 12px; font-size: 0.95rem; }
+.notas-escolha { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; max-width: 520px; }
+.notas-escolha button { min-width: 0; padding: 0; }
+@media (max-width: 480px) { .ficha-titulo { padding-right: 0; } }
+.btn.marca-btn.selected { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-paper); }
+.personal-box { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+.sheet-fields { border: 0; background: none; padding: 0; }
+.sheet-fields > div { background: var(--bg-deep); border: 1px solid var(--linha); border-radius: var(--r-medio); padding: 10px 12px; }
+
+/* Questionário: o elemento de destaque */
+#quiz.card { padding: 22px 22px 26px; }
+.quiz-progresso { height: 6px; border-radius: 999px; }
+.quiz-progresso span { border-radius: 999px; }
+.quiz-pergunta { font-weight: 800; font-size: 1.65rem; line-height: 1.25; }
+.quiz-opcao { border-radius: var(--r-grande); border: 2px solid var(--linha); background: var(--bg-elevated); font-weight: 700; transition: border-color 0.15s, background-color 0.15s, transform 0.12s; }
+.quiz-opcao:hover, .quiz-opcao:focus-visible { border-color: var(--accent-red); background: var(--bg-hover); transform: translateY(-2px); }
+.quiz-voltar { border-radius: 999px; padding: 0 12px; }
+.quiz-voltar:hover { background: var(--bg-elevated); }
+
+/* Perfil */
+.perfil-capa { border-radius: 24px; background: radial-gradient(120% 140% at 0% 0%, #e2243f 0%, var(--accent-red) 30%, #3a1a22 70%, var(--bg-surface) 100%); }
+.avatar { font-family: var(--font-titulo); border-color: var(--bg-deep); background: var(--bg-elevated); }
+.perfil-tabs { border-bottom-color: var(--linha); }
+.perfil-tabs button { font-family: var(--font-titulo); }
+.perfil-tabs button.active { border-bottom-width: 3px; }
+.publicacao { border-bottom-color: var(--linha); }
+.publicacao img { border-radius: var(--r-pequeno); }
+.publicacao-titulo { font-family: var(--font-titulo); }
+.nota-bloco { border-radius: var(--r-pequeno); }
+.notas-escolha button { border-radius: var(--r-pequeno); }
+.pesquisas-lista { border-radius: var(--r-medio); border-color: var(--linha); }
+
+/* Gráficos */
+.gb-barra, .gb-pista { border-radius: 999px; }
+.gb-pista { background: var(--bg-elevated); height: 12px; }
+.ge-barra { border-radius: 999px; height: 16px; }
+.ge-cor { border-radius: 50%; }
+
+@media (max-width: 480px) {
+  .quiz-pergunta { font-size: 1.35rem; }
+  .quiz-opcoes.binaria .quiz-opcao { font-size: 1.02rem; min-height: 84px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anime-card, .quiz-opcao, .btn { transition: none; }
+  .anime-card:hover, .quiz-opcao:hover { transform: none; }
+}
+
+/* Rodapé */
+.rodape { margin-top: 48px; padding: 20px 16px 28px; border-top: 1px solid var(--linha); text-align: center; color: var(--text-muted); font-size: 0.8rem; display: flex; flex-direction: column; gap: 4px; }
+.rodape a { color: var(--text-paper); }
+
+/* Avaliação centrada na ficha */
+#form-avaliacao { display: flex; flex-direction: column; align-items: center; text-align: center; }
+#form-avaliacao .notas-escolha { width: 100%; }
+#form-avaliacao .campo-contador, #form-avaliacao label, #av-rotulo { width: 100%; text-align: left; }
+.av-acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+/* Títulos com nota entre parênteses */
+.nota-titulo { font-family: var(--font-texto); font-weight: 400; }
+
+/* Frases com ligação (a vermelho e centradas) */
+.aviso-acao { text-align: center; color: var(--text-paper); }
+.ligacao-vermelha { background: none; border: 0; padding: 0; min-width: 0; min-height: 0; color: #FF5A6E; font: inherit; font-weight: 800; text-decoration: none; cursor: pointer; }
+.ligacao-vermelha:hover { color: #FF7D8D; }
+.btn.confirmar-btn.selected { background: var(--accent-red); border-color: var(--accent-red); color: var(--text-paper); }
+
+/* Exportação em PDF (RF.14): relatório pensado para papel A4 */
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { background: #fff; color: #1c1c1c; }
+  body > *:not(#impressao) { display: none !important; }
+  #impressao { display: block; font-size: 10.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #impressao h2 { font-size: 15pt; margin: 0 0 8px; padding-bottom: 4px; border-bottom: 3px solid #C8102E; }
+  #impressao h3 { font-size: 11.5pt; margin: 12px 0 6px; display: flex; align-items: center; gap: 6px; }
+  #impressao h3 span { margin-left: auto; color: #777; font-weight: 400; }
+  #impressao h4 { font-size: 10pt; margin: 12px 0 6px; color: #444; }
+  #impressao i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+  .r-cabecalho { display: flex; justify-content: space-between; align-items: center; background: #111317; color: #F3EFE6; padding: 14px 18px; border-radius: 8px; margin-bottom: 18px; }
+  .r-cabecalho > div:first-child { display: flex; flex-direction: column; }
+  .r-marca { font-size: 20pt; font-weight: 800; }
+  .r-marca b { color: #C8102E; font-weight: 400; }
+  .r-info { text-align: right; font-size: 9.5pt; }
+  .r-seccao { margin-bottom: 20px; }
+  #impressao h2, #impressao h3, #impressao h4 { break-after: avoid; }
+  .r-cartoes { display: flex; gap: 8px; }
+  .r-cartao { flex: 1; border: 1px solid #ddd; border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; }
+  .r-cartao strong { font-size: 18pt; color: #C8102E; }
+  .r-cartao span { color: #555; font-size: 9pt; }
+  .r-empilhada { display: flex; gap: 2px; height: 18px; border-radius: 4px; overflow: hidden; }
+  .r-legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 9pt; }
+  .r-legenda span { display: flex; align-items: center; gap: 5px; }
+  .r-barras { display: flex; flex-direction: column; gap: 4px; }
+  .r-barra-linha { display: grid; grid-template-columns: 130px 1fr 34px; gap: 8px; align-items: center; font-size: 9.5pt; }
+  .r-barra-linha strong { text-align: right; }
+  .r-pista { height: 11px; background: #f1f1f1; border-radius: 3px; overflow: hidden; }
+  .r-pista span { display: block; height: 100%; }
+  .r-sessao { border: 1px solid #ddd; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; break-inside: avoid; }
+  .r-sessao-topo { display: flex; justify-content: space-between; color: #555; font-size: 9pt; }
+  .r-sessao-topo strong { color: #1c1c1c; font-size: 10pt; }
+  .r-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .r-chips span { background: #f1f1f1; border-radius: 10px; padding: 1px 8px; font-size: 8.5pt; }
+  .r-lista { list-style: none; padding: 0; margin: 0; }
+  .r-lista li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid #f0f0f0; }
+  .r-lista small { color: #777; white-space: nowrap; }
+  .r-pill { color: #fff; border-radius: 10px; padding: 0 8px; font-size: 8.5pt; white-space: nowrap; }
+  .r-colunas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .r-avaliacao { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid #f0f0f0; break-inside: avoid; }
+  .r-avaliacao strong, .r-avaliacao small { display: block; }
+  .r-avaliacao p { margin: 2px 0; }
+  .r-avaliacao small { color: #777; }
+  .r-nota { min-width: 30px; height: 30px; display: grid; place-items: center; background: #C8102E; color: #fff; border-radius: 6px; font-weight: 800; }
+  .r-vazio { color: #888; font-style: italic; }
+}
+
+</style>
 </head>
 <body>
 
@@ -213,15 +1143,1506 @@
 
   <div id="impressao"></div>
 
-  <script src="js/config.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/conta.js"></script>
-  <script src="js/traducao.js"></script>
-  <script src="js/catalogo.js"></script>
-  <script src="js/descoberta.js"></script>
-  <script src="js/sugestoes.js"></script>
-  <script src="js/pessoal.js"></script>
-  <script src="js/estatisticas.js"></script>
+  <script>
+// RNF.8: todos os parâmetros da aplicação estão neste ficheiro
+const CONFIG = Object.freeze({
+  API_URL: "https://graphql.anilist.co",
+  TENRAI_URL: "https://api.tenrai.org/v1", // alternativa se a AniList falhar
+  TRADUCAO_URL: "https://api.mymemory.translated.net/get",
+  PAUSA_PEDIDOS_MS: 400, // a Tenrai aceita 4 pedidos por segundo
+  NUM_DESTAQUES: 10,
+  NUM_RECOMENDACOES: 5,
+  MAX_SUGESTOES: 5,
+  MAX_PESQUISAS: 5,
+  MAX_COMENTARIO: 100,
+  LIMITE_AVISO_BYTES: 4 * 1024 * 1024,
+  RESULTADOS_POR_PAGINA: 50,
+  CACHE_HORAS: 24,
+  MAX_CACHE: 600,
+  // Páginas pedidas à AniList para o conjunto usado em sugestões e recomendações
+  PAGINAS_POPULARES: 4,
+  PAGINAS_MELHORES: 2,
+  ATRASO_PESQUISA_MS: 450
+});
+</script>
+  <script>
+// Persistência em localStorage (RNF.6)
+const PREFIXO = "keyanime_v2_";
+const CHAVES = {
+  CACHE: PREFIXO + "cache3",
+  CONJUNTO: PREFIXO + "cache3_data",
+  DESTAQUES: PREFIXO + "destaques3",
+  CONTAS: PREFIXO + "contas",
+  ATIVA: PREFIXO + "conta_ativa",
+  TRADUCOES: PREFIXO + "traducoes",
+  dados: nome => PREFIXO + "dados_" + nome
+};
+
+const Store = {
+  ler(chave, omissao) {
+    try {
+      const v = localStorage.getItem(chave);
+      return v === null ? omissao : JSON.parse(v);
+    } catch {
+      return omissao;
+    }
+  },
+
+  // Se não houver espaço, liberta a cache (não é um dado pessoal) e tenta de novo.
+  // Se falhar, setItem não altera o valor anterior.
+  escrever(chave, valor) {
+    const texto = JSON.stringify(valor);
+    try {
+      localStorage.setItem(chave, texto);
+    } catch {
+      try {
+        localStorage.removeItem(CHAVES.CACHE);
+        localStorage.removeItem(CHAVES.CONJUNTO);
+        localStorage.setItem(chave, texto);
+      } catch {
+        this.avisar("Não foi possível guardar: o armazenamento do navegador está cheio. Os dados anteriores não foram alterados.");
+        return false;
+      }
+    }
+    this.verificarLimite();
+    return true;
+  },
+
+  guardarCache(lista) {
+    try {
+      localStorage.setItem(CHAVES.CACHE, JSON.stringify(lista));
+    } catch {
+      localStorage.removeItem(CHAVES.CACHE); // a aplicação continua com a cache em memória
+    }
+  },
+
+  bytesPessoais() {
+    let total = 0;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k === CHAVES.CONTAS || k.startsWith(PREFIXO + "dados_")) {
+        total += (k.length + localStorage.getItem(k).length) * 2;
+      }
+    }
+    return total;
+  },
+
+  verificarLimite() {
+    if (this.bytesPessoais() > CONFIG.LIMITE_AVISO_BYTES) {
+      this.avisar("Os teus dados pessoais ultrapassam o limite recomendado. Exporta-os e apaga o que já não precisas.");
+    }
+  },
+
+  avisar(mensagem) {
+    const el = document.getElementById("aviso");
+    el.textContent = mensagem;
+    el.classList.remove("hidden");
+  }
+};
+</script>
+  <script>
+// Animes: API AniList (principal) e Tenrai (alternativa), com cache
+const GENEROS = {
+  "Action": "Ação", "Adventure": "Aventura", "Comedy": "Comédia", "Drama": "Drama",
+  "Fantasy": "Fantasia", "Horror": "Terror", "Mecha": "Mecha", "Music": "Música",
+  "Mystery": "Mistério", "Psychological": "Psicológico", "Romance": "Romance",
+  "Sci-Fi": "Ficção científica", "Slice of Life": "Slice of life", "Sports": "Desporto",
+  "Supernatural": "Sobrenatural", "Thriller": "Suspense"
+};
+
+const FORMATOS = {
+  serie: { nome: "Série", api: ["TV", "TV_SHORT", "ONA"] },
+  filme: { nome: "Filme", api: ["MOVIE"] },
+  ova: { nome: "OVA", api: ["OVA"] },
+  especial: { nome: "Especial", api: ["SPECIAL"] }
+};
+
+// Só usados quando a AniList não responde e ainda não há nada guardado
+const EXEMPLOS = [
+  {"id": 5114, "titulo": "Fullmetal Alchemist: Brotherhood", "titulosAlt": ["Fullmetal Alchemist: Brotherhood"], "sinopse": "Dois irmãos alquimistas procuram a Pedra Filosofal para restaurar os seus corpos após uma transmutação proibida falhada.", "generos": ["Action", "Adventure", "Drama", "Fantasy"], "episodios": 64, "ano": 2009, "formato": "TV", "pontuacao": 91, "popularidade": 3200000, "imagem": "https://cdn.myanimelist.net/images/anime/1208/94745.jpg", "exemplo": true, "idioma": "pt", "estado": "FINISHED", "publico": null},
+  {"id": 52991, "titulo": "Sousou no Frieren", "titulosAlt": ["Sousou no Frieren"], "sinopse": "Após derrotar o Rei Demónio, a maga elfa Frieren embarca numa nova jornada para compreender os humanos e o tempo.", "generos": ["Adventure", "Drama", "Fantasy"], "episodios": 28, "ano": 2023, "formato": "TV", "pontuacao": 93, "popularidade": 950000, "imagem": "https://cdn.myanimelist.net/images/anime/1015/138006.jpg", "exemplo": true, "idioma": "pt", "estado": "FINISHED", "publico": null},
+  {"id": 1, "titulo": "Cowboy Bebop", "titulosAlt": ["Cowboy Bebop"], "sinopse": "Em 2071, uma equipa de caçadores de recompensas viaja pelo sistema solar na nave Bebop a fugir do passado.", "generos": ["Action", "Sci-Fi"], "episodios": 26, "ano": 1998, "formato": "TV", "pontuacao": 88, "popularidade": 1850000, "imagem": "https://cdn.myanimelist.net/images/anime/4/19644.jpg", "exemplo": true, "idioma": "pt", "estado": "FINISHED", "publico": null},
+  {"id": 9253, "titulo": "Steins;Gate", "titulosAlt": ["Steins;Gate"], "sinopse": "Um autoproclamado cientista louco descobre como enviar mensagens para o passado através de um micro-ondas modificado.", "generos": ["Drama", "Sci-Fi", "Thriller"], "episodios": 24, "ano": 2011, "formato": "TV", "pontuacao": 91, "popularidade": 2550000, "imagem": "https://cdn.myanimelist.net/images/anime/1935/127974.jpg", "exemplo": true, "idioma": "pt", "estado": "FINISHED", "publico": null},
+  {"id": 16498, "titulo": "Shingeki no Kyojin", "titulosAlt": ["Shingeki no Kyojin"], "sinopse": "A humanidade vive cercada por muralhas gigantes para se proteger dos Titãs devoradores de humanos.", "generos": ["Action", "Drama", "Thriller"], "episodios": 25, "ano": 2013, "formato": "TV", "pontuacao": 86, "popularidade": 3950000, "imagem": "https://cdn.myanimelist.net/images/anime/10/47347.jpg", "exemplo": true, "idioma": "pt", "estado": "FINISHED", "publico": null},
+  {"id": 32281, "titulo": "Kimi no Na wa.", "titulosAlt": ["Kimi no Na wa."], "sinopse": "Dois adolescentes desconhecidos descobrem que estão ligados de forma misteriosa ao trocarem de corpos durante o sono.", "generos": ["Drama", "Romance"], "episodios": 1, "ano": 2016, "formato": "MOVIE", "pontuacao": 88, "popularidade": 2750000, "imagem": "https://cdn.myanimelist.net/images/anime/5/87048.jpg", "exemplo": true, "idioma": "pt", "estado": "FINISHED", "publico": null}
+];
+
+const QUERY = `
+query ($page: Int, $perPage: Int, $search: String, $genre: String, $formats: [MediaFormat],
+       $desde: FuzzyDateInt, $ate: FuzzyDateInt, $sort: [MediaSort]) {
+  Page(page: $page, perPage: $perPage) {
+    pageInfo { hasNextPage }
+    media(type: ANIME, isAdult: false, search: $search, genre: $genre, format_in: $formats,
+          startDate_greater: $desde, startDate_lesser: $ate, sort: $sort) {
+      id idMal title { romaji english native } synonyms description(asHtml: false) genres
+      episodes seasonYear startDate { year } format averageScore popularity status
+      tags { name rank }
+      coverImage { large }
+    }
+  }
+}`;
+
+function limparSinopse(texto) {
+  return (texto || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 700);
+}
+
+// Público-alvo a partir das etiquetas: "adulto", "jovem" ou null (desconhecido)
+const PUBLICO_ADULTO = ["Primarily Adult Cast", "Adult Cast", "Seinen", "Josei", "Workplace"];
+const PUBLICO_JOVEM = ["Primarily Teen Cast", "School", "Shounen", "Shoujo", "Kids", "Primarily Child Cast"];
+function publico(etiquetas) {
+  const adulto = etiquetas.filter(t => PUBLICO_ADULTO.includes(t)).length;
+  const jovem = etiquetas.filter(t => PUBLICO_JOVEM.includes(t)).length;
+  return adulto > jovem ? "adulto" : jovem > adulto ? "jovem" : null;
+}
+
+function converterAnime(m) {
+  const t = m.title || {};
+  return {
+    id: m.idMal ?? 1000000000 + m.id,
+    titulo: t.english || t.romaji || t.native || "",
+    titulosAlt: [t.romaji, t.english, t.native, ...(m.synonyms || [])].filter(Boolean),
+    sinopse: limparSinopse(m.description),
+    generos: m.genres || [],
+    episodios: m.episodes ?? null,
+    ano: m.seasonYear ?? m.startDate?.year ?? null,
+    formato: m.format || null,
+    pontuacao: m.averageScore ?? null,
+    popularidade: m.popularity ?? 0,
+    estado: m.status || null,
+    publico: publico((m.tags || []).filter(x => (x.rank ?? 100) >= 60).map(x => x.name)),
+    imagem: m.coverImage?.large || ""
+  };
+}
+
+// A Tenrai segue o formato da Jikan v4 (dados do MyAnimeList)
+const GENEROS_MAL = {
+  "Action": 1, "Adventure": 2, "Comedy": 4, "Drama": 8, "Fantasy": 10, "Horror": 14, "Mecha": 18,
+  "Music": 19, "Mystery": 7, "Psychological": 40, "Romance": 22, "Sci-Fi": 24, "Slice of Life": 36,
+  "Sports": 30, "Supernatural": 37, "Thriller": 41
+};
+const FORMATOS_MAL = { "TV": "TV", "Movie": "MOVIE", "OVA": "OVA", "ONA": "ONA", "Special": "SPECIAL", "TV Special": "SPECIAL" };
+
+function converterTenrai(m) {
+  return {
+    id: m.mal_id,
+    titulo: m.title_english || m.title || "",
+    titulosAlt: [m.title, m.title_english, m.title_japanese].filter(Boolean),
+    sinopse: limparSinopse(m.synopsis),
+    generos: [...(m.genres || []), ...(m.themes || [])]
+      .map(g => (g.name === "Suspense" ? "Thriller" : g.name)).filter(n => n in GENEROS),
+    episodios: m.episodes ?? null,
+    ano: m.year ?? m.aired?.prop?.from?.year ?? null,
+    formato: FORMATOS_MAL[m.type] || m.type || null,
+    pontuacao: m.score ? Math.round(m.score * 10) : null,
+    popularidade: m.members ?? 0,
+    estado: { "Finished Airing": "FINISHED", "Currently Airing": "RELEASING", "Not yet aired": "NOT_YET_RELEASED" }[m.status] || null,
+    publico: publico([...(m.demographics || []), ...(m.themes || [])].map(x => x.name)),
+    imagem: m.images?.jpg?.large_image_url || m.images?.jpg?.image_url || ""
+  };
+}
+
+const Api = {
+  cache: new Map(),
+  fonte: "AniList",
+
+  carregarCache() {
+    ["cache", "cache_data", "destaques"].forEach(k => localStorage.removeItem(PREFIXO + k)); // versão anterior
+    Store.ler(CHAVES.CACHE, []).forEach(a => this.cache.set(a.id, a));
+  },
+
+  guardarNaCache(lista) {
+    this.cache.forEach((a, id) => { if (a.exemplo) this.cache.delete(id); });
+    lista.forEach(a => { this.cache.delete(a.id); this.cache.set(a.id, a); });
+    while (this.cache.size > CONFIG.MAX_CACHE) this.cache.delete(this.cache.keys().next().value);
+    Store.guardarCache([...this.cache.values()]);
+  },
+
+  async pedir(variaveis) {
+    const v = { page: 1, perPage: CONFIG.RESULTADOS_POR_PAGINA, sort: ["POPULARITY_DESC"], ...variaveis };
+    let resultado;
+    if (this.fonte === "AniList") {
+      try {
+        resultado = await this.pedirAniList(v);
+      } catch {
+        resultado = await this.pedirTenrai(v);
+        this.fonte = "Tenrai"; // não volta a tentar a AniList até recarregar a página
+      }
+    } else {
+      resultado = await this.pedirTenrai(v);
+    }
+    this.guardarNaCache(resultado.animes);
+    return resultado;
+  },
+
+  async pedirAniList(v) {
+    const resposta = await fetch(CONFIG.API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ query: QUERY, variables: v })
+    });
+    const json = await resposta.json().catch(() => null);
+    if (!resposta.ok || !json?.data?.Page) {
+      throw new Error(json?.errors?.[0]?.message || `erro ${resposta.status}`);
+    }
+    const pagina = json.data.Page;
+    return { animes: pagina.media.map(converterAnime), haMais: pagina.pageInfo.hasNextPage };
+  },
+
+  async pedirTenrai(v) {
+    const p = new URLSearchParams({ page: v.page, limit: v.perPage, sfw: "true" });
+    if (v.search) p.set("q", v.search);
+    else {
+      p.set("order_by", v.sort[0] === "SCORE_DESC" ? "score" : "members");
+      p.set("sort", "desc");
+    }
+    if (v.genre) p.set("genres", GENEROS_MAL[v.genre]);
+    // "Série" junta vários tipos: nesse caso o filtro é feito no navegador
+    if (v.formats?.length === 1) p.set("type", { MOVIE: "movie", OVA: "ova", SPECIAL: "special" }[v.formats[0]]);
+    if (v.desde) {
+      const ano = v.desde / 10000;
+      p.set("start_date", `${ano}-01-01`);
+      p.set("end_date", `${ano}-12-31`);
+    }
+    await new Promise(r => setTimeout(r, CONFIG.PAUSA_PEDIDOS_MS));
+    const resposta = await fetch(`${CONFIG.TENRAI_URL}/anime?${p}`);
+    if (!resposta.ok) throw new Error(`erro ${resposta.status}`);
+    const json = await resposta.json();
+    return { animes: json.data.map(converterTenrai), haMais: !!json.pagination?.has_next_page };
+  },
+
+  async destaques() {
+    const { animes } = await this.pedir({ perPage: CONFIG.NUM_DESTAQUES });
+    Store.escrever(CHAVES.DESTAQUES, animes.map(a => a.id));
+    return animes;
+  },
+
+  usarExemplos() {
+    if (this.cache.size === 0) EXEMPLOS.forEach(a => this.cache.set(a.id, a));
+  },
+
+  destaquesEmCache() {
+    const guardados = Store.ler(CHAVES.DESTAQUES, []).map(id => this.cache.get(id)).filter(Boolean);
+    return guardados.length ? guardados : [...this.cache.values()].filter(a => a.exemplo);
+  },
+
+  // RNF.5: o conjunto é pedido sem qualquer dado pessoal; as sugestões são filtradas no navegador
+  async prepararConjunto() {
+    const quando = Store.ler(CHAVES.CONJUNTO, 0);
+    if (Date.now() - quando < CONFIG.CACHE_HORAS * 3600000 && this.cache.size >= 100) return;
+    const pedidos = [];
+    for (let p = 1; p <= CONFIG.PAGINAS_POPULARES; p++) pedidos.push({ page: p });
+    for (let p = 1; p <= CONFIG.PAGINAS_MELHORES; p++) pedidos.push({ page: p, sort: ["SCORE_DESC"] });
+    pedidos.push({ formats: ["MOVIE"] });
+    for (const v of pedidos) await this.pedir(v);
+    Store.escrever(CHAVES.CONJUNTO, Date.now());
+  }
+};
+</script>
+  <script>
+// Conta local e dados pessoais. Sem servidor: não é autenticação real.
+const dadosVazios = () => ({ marcas: {}, avaliacoes: {}, sessoes: [], pesquisas: [] });
+
+async function resumo(texto) {
+  if (window.crypto?.subtle) {
+    const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texto));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+  }
+  let h = 5381;
+  for (const c of texto) h = ((h * 33) ^ c.codePointAt(0)) >>> 0;
+  return "s" + h.toString(16);
+}
+
+const Conta = {
+  visitante: dadosVazios(), // sem conta: só em memória, perde-se ao recarregar
+
+  nome() {
+    const n = Store.ler(CHAVES.ATIVA, null);
+    return n && Object.hasOwn(Store.ler(CHAVES.CONTAS, {}), n) ? n : null;
+  },
+
+  ativa() { return this.nome() !== null; },
+
+  dados() {
+    const n = this.nome();
+    return n ? { ...dadosVazios(), ...Store.ler(CHAVES.dados(n), {}) } : this.visitante;
+  },
+
+  guardar(dados) {
+    const n = this.nome();
+    if (!n) { this.visitante = dados; return true; }
+    return Store.escrever(CHAVES.dados(n), dados);
+  },
+
+  async criar(nome, palavra) {
+    const contas = Store.ler(CHAVES.CONTAS, {});
+    const id = nome.trim().toLowerCase();
+    if (!id || palavra.length < 4) return "Indica um nome e uma palavra-passe com pelo menos 4 caracteres.";
+    if (Object.hasOwn(contas, id)) return "Já existe uma conta com esse nome neste navegador.";
+    contas[id] = await resumo(id + ":" + palavra);
+    if (!Store.escrever(CHAVES.CONTAS, contas)) return "Não foi possível criar a conta.";
+    Store.escrever(CHAVES.ATIVA, id);
+    return null;
+  },
+
+  async entrar(nome, palavra) {
+    const contas = Store.ler(CHAVES.CONTAS, {});
+    const id = nome.trim().toLowerCase();
+    if (!Object.hasOwn(contas, id) || contas[id] !== await resumo(id + ":" + palavra)) {
+      return "Nome ou palavra-passe incorretos.";
+    }
+    Store.escrever(CHAVES.ATIVA, id);
+    return null;
+  },
+
+  // A palavra-passe é guardada com o nome, por isso é pedida para mudar o nome
+  async mudarNome(novo, palavra) {
+    const antigo = this.nome();
+    const contas = Store.ler(CHAVES.CONTAS, {});
+    if (!novo) return "Indica um nome de utilizador.";
+    if (Object.hasOwn(contas, novo)) return "Já existe uma conta com esse nome neste navegador.";
+    if (contas[antigo] !== await resumo(antigo + ":" + palavra)) return "Palavra-passe incorreta.";
+    if (!Store.escrever(CHAVES.dados(novo), this.dados())) return "Não foi possível guardar.";
+    contas[novo] = await resumo(novo + ":" + palavra);
+    delete contas[antigo];
+    if (!Store.escrever(CHAVES.CONTAS, contas)) {
+      localStorage.removeItem(CHAVES.dados(novo));
+      return "Não foi possível guardar.";
+    }
+    localStorage.removeItem(CHAVES.dados(antigo));
+    Store.escrever(CHAVES.ATIVA, novo);
+    return null;
+  },
+
+  sair() {
+    localStorage.removeItem(CHAVES.ATIVA);
+    this.visitante = dadosVazios();
+  },
+
+  // RF.8: no máximo uma marca por anime, com data
+  marcar(anime, estado) {
+    if (!this.ativa()) return false;
+    const d = this.dados();
+    if (estado) d.marcas[anime.id] = { estado, data: hoje(), anime };
+    else delete d.marcas[anime.id];
+    return this.guardar(d);
+  },
+
+  // RF.9: avaliação independente da marca
+  avaliar(anime, nota, comentario) {
+    if (!this.ativa()) return false;
+    const d = this.dados();
+    if (nota) d.avaliacoes[anime.id] = { nota, comentario: comentario.slice(0, CONFIG.MAX_COMENTARIO), data: hoje(), anime };
+    else delete d.avaliacoes[anime.id];
+    return this.guardar(d);
+  },
+
+  // RF.11: últimos termos pesquisados, só com conta
+  registarPesquisa(termo) {
+    if (!this.ativa() || !termo) return;
+    const d = this.dados();
+    const n = normalizar(termo);
+    // "fri" e depois "frieren" contam como uma só pesquisa
+    d.pesquisas = [{ termo, data: hoje() }, ...d.pesquisas.filter((p, i) => {
+      const q = normalizar(p.termo);
+      return q !== n && !(i === 0 && (n.startsWith(q) || q.startsWith(n)));
+    })]
+      .slice(0, CONFIG.MAX_PESQUISAS);
+    this.guardar(d);
+    if (typeof renderPesquisas === "function") renderPesquisas();
+  }
+};
+
+function hoje() {
+  const d = new Date();
+  return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
+
+let modoConta = "entrar";
+
+function abrirConta(modo = "entrar") {
+  modoConta = modo;
+  const criar = modo === "criar";
+  document.getElementById("conta-titulo").textContent = criar ? "Criar conta" : "Entrar";
+  document.getElementById("btn-conta-ok").textContent = criar ? "Criar conta" : "Entrar";
+  document.getElementById("conta-pergunta").textContent = criar ? "Já tens conta?" : "Ainda não tem conta?";
+  document.getElementById("btn-conta-modo").textContent = "Clique aqui";
+  document.getElementById("conta-erro").textContent = "";
+  document.getElementById("conta-modal").classList.remove("hidden");
+  document.getElementById("campo-nome").focus();
+}
+
+function fecharConta() {
+  document.getElementById("conta-modal").classList.add("hidden");
+  document.getElementById("campo-nome").value = "";
+  document.getElementById("campo-palavra").value = "";
+}
+
+async function submeterConta() {
+  const nome = document.getElementById("campo-nome").value;
+  const palavra = document.getElementById("campo-palavra").value;
+  const erro = document.getElementById("conta-erro");
+  let msg;
+  try {
+    localStorage.setItem("keyanime_teste", "1");
+    localStorage.removeItem("keyanime_teste");
+    msg = await Conta[modoConta](nome, palavra);
+  } catch {
+    msg = "Este navegador não deixa guardar dados. Abre o ficheiro diretamente no Chrome, Edge ou Firefox.";
+  }
+  erro.textContent = msg || "";
+  if (msg) return;
+  const pendente = Quiz.pendente;
+  const sessao = Quiz.sessao;
+  fecharConta();
+  if (pendente && sessao) {
+    const d = Conta.dados();
+    d.sessoes.unshift(sessao);
+    Conta.guardar(d);
+    Conta.visitante = dadosVazios();
+    confirmar(pendente, "quero_ver");
+  } else if (fichaAberta !== null) {
+    reiniciarQuestionario();
+    abrirFicha(fichaAberta);
+  } else {
+    reiniciarQuestionario();
+    mudarSeparador("perfil");
+  }
+  Quiz.pendente = null;
+  atualizarTudo();
+}
+
+// Sem <form>: assim funciona também em pré-visualizações que bloqueiam o envio de formulários
+function initConta() {
+  document.querySelectorAll("[data-abrir-conta]").forEach(b => b.addEventListener("click", () => abrirConta()));
+  document.getElementById("btn-conta-ok").addEventListener("click", submeterConta);
+  document.getElementById("btn-conta-modo").addEventListener("click", () => abrirConta(modoConta === "entrar" ? "criar" : "entrar"));
+  document.getElementById("conta-fechar").addEventListener("click", () => { Quiz.pendente = null; fecharConta(); });
+  document.getElementById("conta-modal").addEventListener("keydown", e => {
+    if (e.key === "Escape") { e.stopPropagation(); Quiz.pendente = null; fecharConta(); }
+    if (e.key === "Enter" && e.target.tagName === "INPUT") submeterConta();
+  });
+  document.getElementById("btn-perfil-topo").addEventListener("click", () => mudarSeparador("perfil"));
+  document.getElementById("btn-sair").addEventListener("click", () => {
+    Conta.sair();
+    reiniciarQuestionario();
+    atualizarTudo();
+  });
+}
+
+function renderConta() {
+  const nome = Conta.nome();
+  document.getElementById("btn-entrar-topo").classList.toggle("hidden", !!nome);
+  document.getElementById("btn-perfil-topo").classList.toggle("hidden", !nome);
+  document.getElementById("btn-perfil-topo").textContent = nome ? [...nome][0].toUpperCase() : "";
+  document.querySelectorAll(".so-conta").forEach(el => el.classList.toggle("hidden", !nome));
+  document.querySelectorAll(".sem-conta").forEach(el => el.classList.toggle("hidden", !!nome));
+
+  // As estatísticas e a exportação existem com e sem conta: sem conta ficam no "Anime para agora"
+  const painel = document.getElementById("painel-estatisticas");
+  const destino = nome ? document.querySelector(".perfil") : document.getElementById("tab-agora");
+  if (painel.parentElement !== destino) destino.appendChild(painel);
+  document.getElementById("titulo-agora").textContent = nome ? "Anime para agora" : "Estatísticas";
+  if (!nome && document.getElementById("tab-perfil").classList.contains("active")) mudarSeparador("inicio");
+}
+</script>
+  <script>
+// Sinopses em português: tradutor do navegador (Chrome recente) ou, se não existir, MyMemory.
+// Os dois tendem a dar português do Brasil, por isso o texto passa por adaptarPT.
+
+// Palavras do Brasil e o equivalente em Portugal
+const PT_BR_PT = {
+  "trem": "comboio", "trens": "comboios", "ônibus": "autocarro", "garoto": "rapaz", "garotos": "rapazes",
+  "garota": "rapariga", "garotas": "raparigas", "celular": "telemóvel", "celulares": "telemóveis",
+  "equipe": "equipa", "equipes": "equipas", "registro": "registo", "registros": "registos",
+  "usuário": "utilizador", "usuários": "utilizadores", "tela": "ecrã", "banheiro": "casa de banho",
+  "sorvete": "gelado", "esporte": "desporto", "esportes": "desportos", "esportivo": "desportivo",
+  "goleiro": "guarda-redes", "geladeira": "frigorífico", "xícara": "chávena", "contato": "contacto",
+  "contatos": "contactos", "planejar": "planear", "planeja": "planeia", "planejam": "planeiam",
+  "planejamento": "planeamento", "aluguel": "aluguer", "mangá": "manga", "mangás": "mangas",
+  "ensino médio": "ensino secundário", "café da manhã": "pequeno-almoço", "aterrissar": "aterrar",
+  "time de": "equipa de", "seu time": "a sua equipa", "detetive": "detetive", "moleque": "miúdo",
+  "fã-clube": "clube de fãs", "academia militar": "academia militar", "Antônio": "António"
+};
+const ESTAR = "(estou|estás|está|estamos|estão|estava|estavas|estávamos|estavam|esteve|estiveram|estará|estarão|esteja|estejam|estar|ficou|ficam|fica|ficar|continua|continuam|continuou|continuar|anda|andam|andava|andavam)";
+
+function adaptarPT(texto) {
+  let t = texto;
+  // "está fazendo" -> "está a fazer"
+  t = t.replace(new RegExp(`\\b${ESTAR}\\s+(\\p{L}+?)(a|e|i)ndo\\b`, "giu"), (_, v, raiz, vogal) => `${v} a ${raiz}${vogal}r`);
+  for (const [br, pt] of Object.entries(PT_BR_PT)) {
+    t = t.replace(new RegExp(`(?<!\\p{L})${br}(?!\\p{L})`, "giu"), m => (m[0] === m[0].toUpperCase() ? pt[0].toUpperCase() + pt.slice(1) : pt));
+  }
+  // gênero -> género, fenômeno -> fenómeno, acadêmico -> académico
+  t = t.replace(/([êô])([mn])(?=[aeiouáéíóú])/g, (_, v, c) => (v === "ê" ? "é" : "ó") + c);
+  // "com sua família" -> "com a sua família", "de seu pai" -> "do seu pai"
+  const artigo = { com: ["com a", "com o"], para: ["para a", "para o"], de: ["da", "do"], em: ["na", "no"] };
+  t = t.replace(/\b(com|para|de|em) (suas?|seus?)\b/gi, (m, p, pos) => {
+    const [fem, masc] = artigo[p.toLowerCase()];
+    const forma = pos.toLowerCase().startsWith("sua") ? fem : masc;
+    const plural = pos.toLowerCase().endsWith("s") ? "s" : "";
+    const res = `${forma}${plural} ${pos}`;
+    return p[0] === p[0].toUpperCase() ? res[0].toUpperCase() + res.slice(1) : res;
+  });
+  t = t.replace(/(^|[.!?]\s+)(Sua|Seu|Suas|Seus)\b/g, (_, ini, pos) => `${ini}${pos.startsWith("Sua") ? "A" : "O"}${pos.endsWith("s") ? "s" : ""} ${pos.toLowerCase()}`);
+  return t;
+}
+const Traducao = {
+  cache: null,
+  tradutor: null,
+
+  guardadas() {
+    return (this.cache ??= Store.ler(CHAVES.TRADUCOES, {}));
+  },
+
+  async doNavegador(texto) {
+    if (!("Translator" in self)) return null;
+    try {
+      const par = { sourceLanguage: "en", targetLanguage: "pt" }; // o navegador não distingue pt-PT
+      // Só se o modelo já estiver instalado; caso contrário a criação pode ficar pendente
+      if (await self.Translator.availability(par) !== "available") return null;
+      this.tradutor ??= await self.Translator.create(par);
+      return await this.tradutor.translate(texto);
+    } catch {
+      return null;
+    }
+  },
+
+  // A MyMemory aceita no máximo 500 bytes por pedido: o texto é dividido por frases
+  partes(texto, max = 450) {
+    const partes = [""];
+    for (const palavra of texto.split(" ")) {
+      const atual = partes[partes.length - 1];
+      const nova = atual ? `${atual} ${palavra}` : palavra;
+      const fimDeFrase = atual.length > max / 2 && /[.!?]$/.test(atual);
+      if (new TextEncoder().encode(nova).length > max || fimDeFrase) partes.push(palavra);
+      else partes[partes.length - 1] = nova;
+    }
+    return partes;
+  },
+
+  async daMyMemory(texto) {
+    const traduzidas = [];
+    for (const parte of this.partes(texto)) {
+      const url = `${CONFIG.TRADUCAO_URL}?langpair=en|pt-PT&q=${encodeURIComponent(parte)}`;
+      const json = await (await fetch(url)).json();
+      if (Number(json.responseStatus) !== 200) throw new Error("limite de tradução");
+      traduzidas.push(json.responseData.translatedText);
+    }
+    return traduzidas.join(" ");
+  },
+
+  async sinopse(anime) {
+    const chave = `${anime.id}:${anime.sinopse.length}`;
+    if (this.guardadas()[chave]) return adaptarPT(this.guardadas()[chave]);
+    const texto = await Promise.race([
+      this.doNavegador(anime.sinopse),
+      new Promise(r => setTimeout(r, 2500, null)) // se o tradutor não responder, usa a MyMemory
+    ]) || await this.daMyMemory(anime.sinopse);
+    this.guardadas()[chave] = texto;
+    try {
+      localStorage.setItem(CHAVES.TRADUCOES, JSON.stringify(this.cache));
+    } catch {
+      localStorage.removeItem(CHAVES.TRADUCOES);
+    }
+    return adaptarPT(texto);
+  }
+};
+</script>
+  <script>
+// Catálogo (RF.1, RF.2), ficha (RF.3) e funções comuns de apresentação
+const ESTADOS = { ja_vi: "Já vi", a_ver: "A ver", quero_ver: "Quero ver" };
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function normalizar(t) {
+  return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+}
+
+function nomeFormato(f) {
+  return Object.values(FORMATOS).find(x => x.api.includes(f))?.nome || f || "Não disponível";
+}
+
+function temMarca(anime, estados = Object.keys(ESTADOS)) {
+  const marcas = Object.entries(Conta.dados().marcas).filter(([, m]) => estados.includes(m.estado));
+  if (marcas.some(([id]) => Number(id) === anime.id)) return true;
+  const titulos = new Set(marcas.flatMap(([, m]) => [m.anime.titulo, ...(m.anime.titulosAlt || [])]).map(normalizar));
+  return [anime.titulo, ...(anime.titulosAlt || [])].some(t => titulos.has(normalizar(t)));
+}
+
+function obterAnime(id) {
+  const d = Conta.dados();
+  return Api.cache.get(id) || d.marcas[id]?.anime || d.avaliacoes[id]?.anime || null;
+}
+
+function cartaoAnime(a, extra = "") {
+  const marca = Conta.ativa() ? Conta.dados().marcas[a.id] : null;
+  return `
+    <article class="anime-card">
+      <button type="button" class="anime-cover-wrap" data-ficha="${a.id}" aria-label="Abrir ficha de ${esc(a.titulo)}">
+        <img class="anime-cover" src="${esc(a.imagem)}" alt="" loading="lazy">
+        <span class="card-score">${a.pontuacao ? "★ " + a.pontuacao : "N/D"}</span>
+        ${marca ? `<span class="card-status-tag">${ESTADOS[marca.estado]}</span>` : ""}
+      </button>
+      <div class="anime-card-body">
+        <h3 class="anime-title" data-ficha="${a.id}">${esc(a.titulo)}</h3>
+        <span class="anime-meta">${esc(nomeFormato(a.formato))} • ${a.ano || "N/D"}</span>
+        ${extra}
+      </div>
+    </article>`;
+}
+
+function filtrosAtuais() {
+  return {
+    termo: document.getElementById("filtro-pesquisa").value.trim(),
+    genero: document.getElementById("filtro-genero").value,
+    ano: document.getElementById("filtro-ano").value.trim(),
+    formato: document.getElementById("filtro-formato").value
+  };
+}
+
+function cumpreFiltros(a, f) {
+  const termo = normalizar(f.termo);
+  return (!termo || [a.titulo, ...a.titulosAlt].some(t => normalizar(t).includes(termo)))
+    && (!f.genero || a.generos.includes(f.genero))
+    && (!f.ano || String(a.ano) === f.ano)
+    && (!f.formato || FORMATOS[f.formato].api.includes(a.formato));
+}
+
+const Catalogo = { pagina: 1, haMais: false, pedido: 0, temporizador: null };
+
+function renderCatalogo() {
+  const f = filtrosAtuais();
+  document.getElementById("btn-limpar-filtros").classList.toggle("hidden", !Object.values(f).some(Boolean));
+  const lista = [...Api.cache.values()].filter(a => cumpreFiltros(a, f)).sort((a, b) => b.popularidade - a.popularidade);
+  document.getElementById("catalogo-contador").textContent = `${lista.length} anime(s)`;
+  document.getElementById("catalogo-grid").innerHTML = lista.map(a => cartaoAnime(a)).join("");
+  document.getElementById("catalogo-vazio").classList.toggle("hidden", lista.length > 0);
+  document.getElementById("btn-mais").classList.toggle("hidden", !Catalogo.haMais);
+}
+
+async function pedirCatalogo(pagina = 1) {
+  const f = filtrosAtuais();
+  const id = ++Catalogo.pedido;
+  const ano = f.ano.length === 4 ? Number(f.ano) : null;
+  try {
+    const { haMais } = await Api.pedir({
+      page: pagina,
+      search: f.termo || undefined,
+      sort: f.termo ? ["SEARCH_MATCH"] : ["POPULARITY_DESC"],
+      genre: f.genero || undefined,
+      formats: f.formato ? FORMATOS[f.formato].api : undefined,
+      desde: ano ? ano * 10000 : undefined,
+      ate: ano ? (ano + 1) * 10000 : undefined
+    });
+    if (id !== Catalogo.pedido) return; // resposta antiga
+    if (f.termo.length >= 3) Conta.registarPesquisa(f.termo);
+    Catalogo.pagina = pagina;
+    Catalogo.haMais = haMais;
+  } catch {
+    if (id !== Catalogo.pedido) return;
+    Catalogo.haMais = false;
+    Store.avisar("Não foi possível contactar a AniList nem a Tenrai. A mostrar os animes guardados neste navegador. Se abriste o ficheiro numa pré-visualização (WhatsApp, Mail, Ficheiros), abre-o no Safari, Chrome ou Firefox.");
+  }
+  renderCatalogo();
+}
+
+let fichaAberta = null;
+
+function abrirFicha(id) {
+  fichaAberta = id;
+  const a = obterAnime(id);
+  if (!a) return;
+  const d = Conta.dados();
+  const marca = d.marcas[id];
+  const av = d.avaliacoes[id];
+  const na = v => (v === null || v === undefined || v === "" ? "Não disponível" : esc(v));
+
+  const pessoal = !Conta.ativa()
+    ? `<p class="aviso-acao"><button type="button" class="ligacao-vermelha" data-conta-modo="criar">Cria conta</button> ou
+        <button type="button" class="ligacao-vermelha" data-conta-modo="entrar">inicia sessão</button> para marcar e avaliar este anime</p>`
+    : `
+      <div class="status-buttons">
+        ${Object.entries(ESTADOS).map(([k, v]) => `<button type="button" class="btn btn-secondary marca-btn ${marca?.estado === k ? "selected" : ""}" aria-pressed="${marca?.estado === k}" data-marca="${k}">${marca?.estado === k ? "✓ " : ""}${v}</button>`).join("")}
+        ${marca ? `<button type="button" class="btn btn-secondary" data-marca="">Remover marca</button>` : ""}
+      </div>
+      ${marca?.estado !== "ja_vi" ? "" : `<form id="form-avaliacao">
+        <span id="av-rotulo">A minha avaliação</span>
+        <div class="notas-escolha" role="group" aria-labelledby="av-rotulo">
+          ${Array.from({ length: 10 }, (_, i) => `<button type="button" data-nota="${i + 1}" aria-label="${i + 1} de 10">${i + 1}</button>`).join("")}
+        </div>
+        <label for="av-texto">Comentário</label>
+        <div class="campo-contador">
+          <input id="av-texto" type="text" maxlength="${CONFIG.MAX_COMENTARIO}" value="${esc(av?.comentario)}" aria-describedby="av-restam">
+          <span id="av-restam" class="contador" aria-live="polite"></span>
+        </div>
+        <div class="av-acoes">
+          <button class="btn btn-primary">Guardar avaliação</button>
+          ${av ? `<button type="button" id="av-remover" class="btn btn-secondary">Remover avaliação</button>` : ""}
+        </div>
+      </form>`}`;
+
+  const el = document.getElementById("modal-conteudo");
+  el.innerHTML = `
+    <div class="sheet-header">
+      <img class="sheet-poster" src="${esc(a.imagem)}" alt="Capa de ${esc(a.titulo)}">
+      <div><div class="ficha-titulo"><h2 id="modal-titulo">${na(a.titulo)}</h2>
+        <span class="ficha-score" title="Pontuação de referência">${a.pontuacao ? "★ " + a.pontuacao : "N/D"}</span></div>
+      <h3>Sinopse</h3><p id="ficha-sinopse">${a.sinopse && a.idioma !== "pt" ? "A traduzir..." : na(a.sinopse)}</p>
+      <p id="ficha-nota" class="muted small-text"></p></div>
+    </div>
+    <dl class="sheet-fields">
+      <div><dt>Géneros</dt><dd>${na(a.generos.map(g => GENEROS[g] || g).join(", "))}</dd></div>
+      <div><dt>Episódios</dt><dd>${na(a.episodios)}</dd></div>
+      <div><dt>Ano</dt><dd>${na(a.ano)}</dd></div>
+      <div><dt>Formato</dt><dd>${a.formato ? esc(nomeFormato(a.formato)) : "Não disponível"}</dd></div>
+    </dl>
+    <div class="personal-box">${pessoal}</div>`;
+
+  if (a.sinopse && a.idioma !== "pt") {
+    const p = el.querySelector("#ficha-sinopse"), nota = el.querySelector("#ficha-nota");
+    Traducao.sinopse(a).then(t => { p.textContent = t; nota.textContent = "Tradução automática"; })
+      .catch(() => { p.textContent = a.sinopse; nota.textContent = "Não foi possível traduzir: texto original em inglês."; });
+  }
+
+  el.querySelectorAll("[data-conta-modo]").forEach(b => b.addEventListener("click", () => abrirConta(b.dataset.contaModo)));
+
+  el.querySelectorAll("[data-marca]").forEach(b => b.addEventListener("click", () => {
+    Conta.marcar(a, b.dataset.marca);
+    atualizarTudo();
+    abrirFicha(id);
+  }));
+
+  const form = el.querySelector("#form-avaliacao");
+  if (form) {
+    const texto = el.querySelector("#av-texto");
+    let nota = av?.nota || 0;
+    const blocos = form.querySelectorAll("[data-nota]");
+    const pintar = () => {
+      blocos.forEach(b => {
+        b.classList.toggle("escolhida", Number(b.dataset.nota) === nota);
+        b.setAttribute("aria-pressed", Number(b.dataset.nota) === nota);
+      });
+    };
+    blocos.forEach(b => b.addEventListener("click", () => { nota = Number(b.dataset.nota); pintar(); }));
+    el.querySelector("#av-remover")?.addEventListener("click", () => { Conta.avaliar(a, 0, ""); atualizarTudo(); abrirFicha(id); });
+    pintar();
+    const restam = () => { el.querySelector("#av-restam").textContent = `${texto.value.length}/${CONFIG.MAX_COMENTARIO}`; };
+    restam();
+    texto.addEventListener("input", restam);
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      if (!nota) return Store.avisar("Escolhe uma nota de 1 a 10 para guardar a avaliação.");
+      Conta.avaliar(a, nota, texto.value);
+      atualizarTudo();
+      abrirFicha(id);
+    });
+  }
+  document.getElementById("anime-modal").classList.remove("hidden");
+  document.getElementById("modal-fechar").focus();
+}
+
+function initCatalogo() {
+  const genero = document.getElementById("filtro-genero");
+  Object.entries(GENEROS).forEach(([k, v]) => genero.add(new Option(v, k)));
+  const formato = document.getElementById("filtro-formato");
+  Object.entries(FORMATOS).forEach(([k, v]) => formato.add(new Option(v.nome, k)));
+
+  ["filtro-pesquisa", "filtro-genero", "filtro-ano", "filtro-formato"].forEach(id => {
+    document.getElementById(id).addEventListener("input", () => {
+      Catalogo.haMais = false;
+      renderCatalogo(); // RNF.1: resultado imediato a partir da cache
+      clearTimeout(Catalogo.temporizador);
+      Catalogo.temporizador = setTimeout(pedirCatalogo, CONFIG.ATRASO_PESQUISA_MS);
+    });
+  });
+
+  // RF.11: o termo é registado quando a pesquisa é concluída (Enter ou saída do campo)
+  document.getElementById("filtro-pesquisa").addEventListener("change", e => Conta.registarPesquisa(e.target.value.trim()));
+
+  document.getElementById("btn-limpar-filtros").addEventListener("click", () => {
+    ["filtro-pesquisa", "filtro-genero", "filtro-ano", "filtro-formato"].forEach(id => { document.getElementById(id).value = ""; });
+    clearTimeout(Catalogo.temporizador);
+    pedirCatalogo();
+  });
+
+  document.getElementById("btn-mais").addEventListener("click", () => pedirCatalogo(Catalogo.pagina + 1));
+
+  const fechar = () => { document.getElementById("anime-modal").classList.add("hidden"); fichaAberta = null; };
+  document.getElementById("modal-fechar").addEventListener("click", fechar);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
+  document.addEventListener("click", e => {
+    const alvo = e.target.closest("[data-ficha]");
+    if (alvo) abrirFicha(Number(alvo.dataset.ficha));
+  });
+}
+</script>
+  <script>
+// Página inicial (RF.4) e navegação
+function recomendacoes() {
+  const { marcas } = Conta.dados();
+  const peso = {};
+  Object.values(marcas)
+    .filter(m => m.estado === "ja_vi" || m.estado === "a_ver")
+    .forEach(m => m.anime.generos.forEach(g => { peso[g] = (peso[g] || 0) + 1; }));
+  const pontos = a => a.generos.reduce((s, g) => s + (peso[g] || 0), 0) / Math.max(1, a.generos.length);
+
+  // Não inclui nada já marcado como "Já vi" ou "A ver"
+  return [...Api.cache.values()]
+    .filter(a => !temMarca(a, ["ja_vi", "a_ver"]))
+    .sort((a, b) => pontos(b) - pontos(a) || b.popularidade - a.popularidade)
+    .slice(0, CONFIG.NUM_RECOMENDACOES);
+}
+
+function renderDescoberta() {
+  const destaques = Api.destaquesEmCache();
+  document.getElementById("destaques-grid").innerHTML = destaques.length
+    ? destaques.map(a => cartaoAnime(a)).join("")
+    : `<p class="muted">Ainda não há destaques disponíveis.</p>`;
+  document.getElementById("recomendacoes-grid").innerHTML =
+    Conta.ativa() ? recomendacoes().map(a => cartaoAnime(a)).join("") : "";
+}
+
+async function sincronizar() {
+  const estado = document.getElementById("api-status");
+  try {
+    await Api.destaques();
+    renderDescoberta();
+    renderCatalogo();
+    await Api.prepararConjunto();
+    estado.textContent = `Dados atualizados: ${Api.fonte}`;
+  } catch (erro) {
+    Api.usarExemplos();
+    const exemplos = [...Api.cache.values()].some(a => a.exemplo);
+    estado.textContent = exemplos ? "Sem ligação: a mostrar 6 animes de exemplo" : "Sem ligação: dados guardados";
+    Store.avisar(`A AniList e a Tenrai não responderam (${erro.message}). Se abriste o ficheiro numa pré-visualização (WhatsApp, Mail, Ficheiros), abre-o no Safari, Chrome ou Firefox.`);
+    reiniciarQuestionario();
+  }
+  renderDescoberta();
+  renderCatalogo();
+}
+
+function mudarSeparador(nome) {
+  if (nome === "perfil" && !Conta.ativa()) return abrirConta();
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === nome));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${nome}`));
+  window.scrollTo(0, 0);
+}
+
+function initDescoberta() {
+  document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => mudarSeparador(b.dataset.tab)));
+}
+</script>
+  <script>
+// "Anime para agora" (RF.5, RF.6, RF.7, RF.10): um ecrã por pergunta
+// Perguntas definidas pelo grupo (binárias e de escolha múltipla)
+const FANTASTICO = ["Fantasy", "Sci-Fi", "Supernatural", "Mecha"];
+const PERGUNTAS = [
+  { id: "formato", texto: "Filme ou série?", opcoes: [
+    ["filme", "Filme", a => a.formato === "MOVIE"],
+    ["serie", "Série", a => FORMATOS.serie.api.includes(a.formato)]] },
+  { id: "duracao", texto: "Que duração preferes?", saltar: r => r.formato === "filme", opcoes: [
+    ["curto", "Curto (até 12-13 episódios)", a => a.episodios !== null && a.episodios <= 13],
+    ["longo", "Longo (mais de 13 episódios)", a => a.episodios === null || a.episodios > 13]] },
+  { id: "mundo", texto: "Mundo real ou fantástico?", opcoes: [
+    ["real", "Mundo real", a => !a.generos.some(g => FANTASTICO.includes(g))],
+    ["fantastico", "Fantástico", a => a.generos.some(g => FANTASTICO.includes(g))]] },
+  { id: "tema", texto: "Focado em que tema?", opcoes: [
+    ["acao", "Ação", a => a.generos.includes("Action")],
+    ["comedia", "Comédia", a => a.generos.includes("Comedy")],
+    ["drama", "Drama / romance", a => a.generos.some(g => ["Drama", "Romance"].includes(g))],
+    ["misterio", "Mistério / suspense", a => a.generos.some(g => ["Mystery", "Thriller", "Psychological"].includes(g))],
+    ["fantasia", "Fantasia / ficção científica", a => a.generos.some(g => ["Fantasy", "Sci-Fi"].includes(g))]] },
+  { id: "protagonista", texto: "Protagonista adulto ou adolescente/jovem?", opcoes: [
+    ["adulto", "Adulto", a => a.publico === "adulto"],
+    ["jovem", "Adolescente / Jovem", a => a.publico === "jovem"]] },
+  { id: "epoca", texto: "Que estilo de animação prefere?", opcoes: [
+    ["antigo", "Antes de 2010", a => a.ano !== null && a.ano < 2010],
+    ["2010", "2010 – 2019", a => a.ano >= 2010 && a.ano <= 2019],
+    ["recente", "2020 – presente", a => a.ano >= 2020]] },
+  { id: "popular", texto: "Queres um dos animes mais populares?", opcoes: [
+    ["sim", "Sim", a => a.popularidade >= mediana()],
+    ["nao", "Não", a => a.popularidade < mediana()]] }
+];
+
+function mediana() {
+  const valores = [...Api.cache.values()].map(a => a.popularidade).sort((a, b) => a - b);
+  return valores[Math.floor(valores.length / 2)] || 0;
+}
+
+const pergunta = id => PERGUNTAS.find(p => p.id === id);
+const opcao = (id, v) => pergunta(id)?.opcoes.find(o => o[0] === v); // "Tanto faz" não tem opção
+const perguntasAtivas = () => PERGUNTAS.filter(p => !p.saltar?.(Quiz.respostas));
+
+const Quiz = { passo: 0, respostas: {}, sessao: null };
+
+// Animes recusados hoje ("Não era o que pretendia")
+function recusadosHoje() {
+  const hojeTexto = new Date().toDateString();
+  return new Set(Conta.dados().sessoes
+    .filter(s => new Date(s.id).toDateString() === hojeTexto)
+    .flatMap(s => (s.sugestoes || []).filter(x => x.confirmacao === "nao_era").map(x => x.id)));
+}
+
+function elegiveis(respostas) {
+  const recusados = recusadosHoje();
+  return [...Api.cache.values()]
+    .filter(a => !temMarca(a))
+    .filter(a => !recusados.has(a.id)) // RF.10: nada com marca ("Já vi", "A ver" ou "Quero ver")
+    .filter(a => a.estado !== "NOT_YET_RELEASED") // ainda não estreou
+    .filter(a => Object.entries(respostas).every(([id, v]) => opcao(id, v)?.[2](a) ?? true));
+}
+
+function renderPergunta() {
+  const ativas = perguntasAtivas();
+  const p = ativas[Quiz.passo];
+  const progresso = Math.round(Quiz.passo / ativas.length * 100);
+  document.getElementById("quiz").innerHTML = `
+    <div class="quiz-topo">
+      ${Quiz.passo ? `<button type="button" class="quiz-voltar" data-voltar>← Voltar</button>` : "<span></span>"}
+      <span class="muted">Pergunta ${Quiz.passo + 1} de ${ativas.length}</span>
+    </div>
+    <div class="quiz-progresso"><span style="width:${progresso}%"></span></div>
+    <div class="quiz-centro">
+      <h3 class="quiz-pergunta">${p.texto}</h3>
+      <div class="quiz-opcoes ${p.opcoes.length === 2 ? "binaria" : ""}">${p.opcoes.map(o =>
+        `<button type="button" class="quiz-opcao" data-resposta="${o[0]}">${o[1]}</button>`).join("")}</div>
+      <button type="button" class="quiz-saltar" data-resposta="tanto">Tanto faz / saltar pergunta</button>
+      <p class="muted small-text">${elegiveis(Quiz.respostas).length} anime(s) possíveis</p>
+    </div>`;
+}
+
+function reiniciarQuestionario() {
+  Quiz.passo = 0;
+  Quiz.respostas = {};
+  Quiz.sessao = null;
+  document.getElementById("sugestoes-resultado").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+  renderPergunta();
+}
+
+function terminar() {
+  if (!Object.values(Quiz.respostas).some(v => v !== "tanto")) {
+    document.getElementById("quiz").innerHTML = `
+      <div class="quiz-centro">
+        <h3 class="quiz-pergunta">Nenhum anime encontrado</h3>
+        <p class="muted">Saltaste todas as perguntas. Responde a pelo menos uma para receberes sugestões.</p>
+        <button type="button" class="btn btn-primary" data-recomecar>Responder de novo</button>
+      </div>`;
+    return;
+  }
+  const lista = elegiveis(Quiz.respostas);
+  if (!lista.length) return renderSemResultados();
+
+  // Sorteio entre os mais populares, para sessões iguais não serem sempre iguais
+  const escolhidos = lista.sort((a, b) => b.popularidade - a.popularidade).slice(0, 20)
+    .map(a => [Math.random(), a]).sort((x, y) => x[0] - y[0])
+    .slice(0, CONFIG.MAX_SUGESTOES).map(x => x[1]);
+
+  Quiz.sessao = {
+    id: Date.now(),
+    data: new Date().toLocaleString("pt-PT"),
+    respostas: { ...Quiz.respostas },
+    estado: "terminada",
+    sugestoes: escolhidos.map(a => ({ id: a.id, titulo: a.titulo, generos: a.generos, confirmacao: null }))
+  };
+  const d = Conta.dados(); // sem conta fica só em memória
+  d.sessoes.unshift(Quiz.sessao);
+  Conta.guardar(d);
+  renderSugestoes();
+  atualizarTudo();
+}
+
+function renderSemResultados() {
+  document.getElementById("quiz").innerHTML = `
+    <h3>Nenhum anime cumpre todas as respostas.</h3>
+    <p>Retira uma resposta:</p>
+    <div class="status-buttons">${Object.entries(Quiz.respostas).filter(([id, v]) => opcao(id, v)).map(([id, v]) =>
+      `<button type="button" class="btn btn-secondary" data-retirar="${id}">${pergunta(id).texto} ${opcao(id, v)[1]}</button>`).join("")}</div>
+    <button type="button" class="btn btn-primary" data-recomecar>Recomeçar</button>`;
+}
+
+const textoConfirmacao = c => (c ? ({ ja_vi: "Já vi", quero_ver: "Quero ver", nao_era: "Não era o que pretendia" })[c] : "Sem confirmação");
+
+function renderSugestoes() {
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("sugestoes-resultado").classList.remove("hidden");
+  document.getElementById("sugestoes-lista").innerHTML = Quiz.sessao.sugestoes.map(s => {
+    const a = obterAnime(s.id);
+    const botao = valor => `<button type="button" class="btn btn-secondary confirmar-btn ${s.confirmacao === valor ? "selected" : ""}"
+      aria-pressed="${s.confirmacao === valor}" data-confirmar="${valor}" data-id="${s.id}">${s.confirmacao === valor ? "✓ " : ""}${textoConfirmacao(valor)}</button>`;
+    const acoes = botao("ja_vi") + botao("quero_ver") + botao("nao_era");
+    return cartaoAnime(a, `<div class="confirm-actions">${acoes}</div>`);
+  }).join("");
+}
+
+// RF.6: uma confirmação por sugestão, que pode ser alterada
+function confirmar(animeId, valor) {
+  // "Quero ver" fica no perfil, por isso precisa de conta
+  if (valor === "quero_ver" && !Conta.ativa()) {
+    Quiz.pendente = animeId;
+    return abrirConta();
+  }
+  const d = Conta.dados();
+  const sessao = d.sessoes.find(s => s.id === Quiz.sessao.id);
+  const sug = sessao?.sugestoes.find(s => s.id === animeId);
+  if (!sug || sug.confirmacao === valor) return;
+  const anterior = sug.confirmacao;
+  sug.confirmacao = valor;
+  if (!Conta.guardar(d)) return;
+  Quiz.sessao = sessao;
+  const anime = obterAnime(animeId);
+  if (valor !== "nao_era") Conta.marcar(anime, valor);
+  // Se a marca veio da confirmação anterior, sai com ela
+  else if (anterior && Conta.dados().marcas[animeId]?.estado === anterior) Conta.marcar(anime, "");
+  renderSugestoes();
+  atualizarTudo();
+}
+
+function renderHistorico() {
+  const sessoes = Conta.ativa() ? Conta.dados().sessoes : [];
+  document.getElementById("historico-sessoes").innerHTML = sessoes.map(s => `
+    <div class="history-item">
+      <strong>${esc(s.data)}</strong>
+      <p class="muted">${Object.entries(s.respostas).filter(([id, v]) => opcao(id, v))
+        .map(([id, v]) => esc(`${pergunta(id).texto} ${opcao(id, v)[1]}`)).join(" · ")}</p>
+      <ul>${s.sugestoes.map(x => `<li>${esc(x.titulo)}: ${textoConfirmacao(x.confirmacao)}</li>`).join("")}</ul>
+    </div>`).join("") || `<p class="muted">Ainda não há sessões guardadas.</p>`;
+}
+
+function initSugestoes() {
+  document.getElementById("quiz").addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.resposta) {
+      Quiz.respostas[perguntasAtivas()[Quiz.passo].id] = b.dataset.resposta;
+      if (++Quiz.passo < perguntasAtivas().length) renderPergunta(); else terminar();
+    } else if (b.hasAttribute("data-voltar")) {
+      Quiz.passo--;
+      delete Quiz.respostas[perguntasAtivas()[Quiz.passo].id];
+      renderPergunta();
+    } else if (b.dataset.retirar) {
+      delete Quiz.respostas[b.dataset.retirar];
+      terminar();
+    } else if (b.hasAttribute("data-recomecar")) {
+      reiniciarQuestionario();
+    }
+  });
+  document.getElementById("sugestoes-lista").addEventListener("click", e => {
+    const b = e.target.closest("[data-confirmar]");
+    if (b) confirmar(Number(b.dataset.id), b.dataset.confirmar);
+  });
+  document.getElementById("btn-novo-questionario").addEventListener("click", reiniciarQuestionario);
+  document.getElementById("btn-historico").addEventListener("click", e => {
+    const aberto = e.currentTarget.getAttribute("aria-expanded") === "true";
+    e.currentTarget.setAttribute("aria-expanded", String(!aberto));
+    e.currentTarget.textContent = aberto ? "Histórico de sessões" : "Esconder histórico de sessões";
+    document.getElementById("historico-sessoes").classList.toggle("hidden", aberto);
+  });
+  reiniciarQuestionario();
+}
+</script>
+  <script>
+// Perfil (RF.12) e histórico de pesquisas (RF.11)
+let separadorPerfil = "ja_vi";
+
+const notaBloco = n => `<span class="nota-bloco" aria-label="Nota ${n} de 10">${n}</span><span class="muted"> / 10</span>`;
+
+function publicacao(id, anime, data, avaliacao) {
+  return `
+    <article class="publicacao">
+      <button type="button" class="publicacao-capa" data-ficha="${Number(id)}" aria-label="Abrir ficha de ${esc(anime.titulo)}">
+        <img src="${esc(anime.imagem)}" alt="">
+      </button>
+      <div class="publicacao-texto">
+        <button type="button" class="publicacao-titulo" data-ficha="${Number(id)}">${esc(anime.titulo)}</button>
+        <p class="muted small-text">${data}</p>
+        ${avaliacao?.comentario ? `<p>${esc(avaliacao.comentario)}</p>` : ""}
+      </div>
+      ${avaliacao ? `<div class="publicacao-nota">${notaBloco(avaliacao.nota)}</div>` : ""}
+    </article>`;
+}
+
+function renderPerfil() {
+  const dados = Conta.dados();
+  const nome = Conta.nome();
+  const marcas = Object.entries(dados.marcas);
+  const criticas = Object.entries(dados.avaliacoes);
+  const texto = (id, v) => { document.getElementById(id).textContent = v; };
+
+  texto("perfil-avatar", nome ? [...nome][0].toUpperCase() : "?");
+  texto("perfil-nome", nome || "Visitante");
+  Object.keys(ESTADOS).forEach(e => texto("num-" + e, marcas.filter(([, m]) => m.estado === e).length));
+  texto("num-criticas", criticas.length);
+
+  const separador = nome ? separadorPerfil : "estatisticas"; // sem conta só se vê o painel de estatísticas
+  document.querySelectorAll("[data-ptab]").forEach(b => b.classList.toggle("active", b.dataset.ptab === separador));
+  document.getElementById("painel-lista").classList.toggle("hidden", separador === "estatisticas");
+  document.getElementById("painel-estatisticas").classList.toggle("hidden", separador !== "estatisticas");
+  if (separador === "estatisticas") return;
+
+  const porData = (a, b) => b[1].data.localeCompare(a[1].data);
+  const cartoes = separador === "criticas"
+    ? criticas.sort(porData).map(([id, a]) => publicacao(id, a.anime, a.data, a))
+    : marcas.filter(([, m]) => m.estado === separador).sort(porData)
+        .map(([id, m]) => publicacao(id, m.anime, m.data, dados.avaliacoes[id]));
+  document.getElementById("painel-lista").innerHTML = cartoes.join("") || `<p class="muted vazio">Ainda não há nada aqui.</p>`;
+}
+
+function renderPesquisas() {
+  const lista = document.getElementById("pesquisas-recentes");
+  const campo = document.getElementById("filtro-pesquisa");
+  const pesquisas = Conta.ativa() ? Conta.dados().pesquisas : [];
+  const aberta = document.activeElement === campo || lista.contains(document.activeElement);
+  lista.innerHTML = `<p class="pesquisas-titulo">Pesquisas recentes</p>` + pesquisas.map(p =>
+    `<button type="button" role="option" data-termo="${esc(p.termo)}"><span aria-hidden="true">↺</span> ${esc(p.termo)}</button>`).join("");
+  lista.classList.toggle("hidden", !(aberta && pesquisas.length));
+}
+
+function initPessoal() {
+  document.querySelectorAll("[data-ptab]").forEach(b => b.addEventListener("click", () => {
+    separadorPerfil = b.dataset.ptab;
+    renderPerfil();
+  }));
+
+  const editor = document.getElementById("perfil-editar");
+  const campoNome = document.getElementById("campo-novo-nome");
+  const caixaPalavra = document.getElementById("confirmar-palavra");
+  const erro = document.getElementById("editar-erro");
+  const fecharEditor = () => {
+    editor.classList.add("hidden");
+    document.getElementById("campo-palavra-atual").value = "";
+    erro.textContent = "";
+  };
+  document.getElementById("btn-editar-perfil").addEventListener("click", () => {
+    campoNome.value = Conta.nome();
+    caixaPalavra.classList.add("hidden");
+    erro.textContent = "";
+    editor.classList.toggle("hidden");
+    if (!editor.classList.contains("hidden")) campoNome.focus();
+  });
+  // A palavra-passe só é pedida se o nome mudar
+  campoNome.addEventListener("input", () =>
+    caixaPalavra.classList.toggle("hidden", campoNome.value.trim().toLowerCase() === Conta.nome()));
+  document.getElementById("btn-cancelar-edicao").addEventListener("click", fecharEditor);
+  document.getElementById("btn-guardar-perfil").addEventListener("click", async () => {
+    const novo = campoNome.value.trim().toLowerCase();
+    if (novo !== Conta.nome()) {
+      const msg = await Conta.mudarNome(novo, document.getElementById("campo-palavra-atual").value);
+      if (msg) { erro.textContent = msg; return; }
+    }
+    fecharEditor();
+    atualizarTudo();
+  });
+
+  document.getElementById("pesquisas-recentes").addEventListener("click", e => {
+    const b = e.target.closest("[data-termo]");
+    if (!b) return;
+    const campo = document.getElementById("filtro-pesquisa");
+    campo.value = b.dataset.termo;
+    campo.dispatchEvent(new Event("input"));
+    document.getElementById("pesquisas-recentes").classList.add("hidden");
+  });
+  const campo = document.getElementById("filtro-pesquisa");
+  campo.addEventListener("focus", renderPesquisas);
+  campo.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("pesquisas-recentes").classList.add("hidden"); });
+  campo.addEventListener("blur", () => setTimeout(renderPesquisas, 150)); // deixa clicar numa pesquisa antes de fechar
+}
+</script>
+  <script>
+// Estatísticas (RF.13), exportação (RF.14) e arranque
+const CONFIRMACOES = [
+  // Cores validadas para o fundo escuro (separação para daltonismo); "sem confirmação" é neutro
+  { chave: "ja_vi", nome: "Já vi", cor: "#338ced" },
+  { chave: "quero_ver", nome: "Quero ver", cor: "#e76624" },
+  { chave: "nao_era", nome: "Não era o que pretendia", cor: "#00a888" },
+  { chave: null, nome: "Sem confirmação", cor: "#6b7280" }
+];
+
+const pct = (n, total) => (total ? Math.round(n / total * 1000) / 10 : 0); // uma casa decimal
+const numero = v => v.toLocaleString("pt-PT");
+
+function calcularEstatisticas() {
+  const { sessoes, marcas, avaliacoes } = Conta.dados();
+  const sugestoes = sessoes.flatMap(s => s.sugestoes || []);
+  const total = sugestoes.length;
+  const confirmacoes = CONFIRMACOES.map(c => {
+    const n = sugestoes.filter(s => (s.confirmacao || null) === c.chave).length;
+    return { nome: c.nome, total: n, percentagem: pct(n, total) };
+  });
+  const contagem = {};
+  sugestoes.forEach(s => (s.generos || []).forEach(g => { contagem[g] = (contagem[g] || 0) + 1; }));
+  const notas = Object.values(avaliacoes).map(a => a.nota);
+  return {
+    sessoes: sessoes.length,
+    sugestoes: total,
+    confirmacoes,
+    // Enunciado: percentagem de objetos apresentados por categoria
+    porGenero: Object.entries(contagem).sort((a, b) => b[1] - a[1])
+      .map(([g, n]) => ({ genero: GENEROS[g] || g, total: n, percentagem: pct(n, total) })),
+    porEstado: Object.entries(ESTADOS).map(([k, nome]) => ({ nome, total: Object.values(marcas).filter(m => m.estado === k).length })),
+    criticas: notas.length
+  };
+}
+
+// Barras horizontais com o valor escrito ao lado (não depende só da cor)
+function graficoBarras(itens, sufixo = "") {
+  const max = Math.max(1, ...itens.map(i => i.valor));
+  return `<div class="grafico-barras" role="table">${itens.map(i => `
+    <div class="gb-linha" role="row" title="${esc(i.nome)}: ${numero(i.valor)}${sufixo}">
+      <span class="gb-nome" role="rowheader">${esc(i.nome)}</span>
+      <span class="gb-pista" role="presentation"><span class="gb-barra" style="width:${i.valor / max * 100}%"></span></span>
+      <span class="gb-valor" role="cell">${numero(i.valor)}${sufixo}</span>
+    </div>`).join("")}</div>`;
+}
+
+// Barra empilhada a 100%: parte de um todo, com legenda e percentagens
+function graficoEmpilhado(itens) {
+  const com = itens.filter(i => i.total > 0);
+  return `
+    <div class="ge-barra" role="img" aria-label="${itens.map(i => `${i.nome} ${numero(i.percentagem)}%`).join(", ")}">
+      ${com.map(i => `<span style="flex:${i.total};background:${i.cor}" title="${esc(i.nome)}: ${i.total} (${numero(i.percentagem)}%)"></span>`).join("")}
+    </div>
+    <ul class="ge-legenda">${itens.map(i => `<li><span class="ge-cor" style="background:${i.cor}"></span>${esc(i.nome)} <strong>${numero(i.percentagem)}%</strong></li>`).join("")}</ul>`;
+}
+
+function renderEstatisticas() {
+  const e = calcularEstatisticas();
+  const vazio = texto => `<p class="muted">${texto}</p>`;
+  const semSessoes = fim => `<p class="aviso-acao">Faz uma sessão "<button type="button" class="ligacao-vermelha" data-ir-agora>Anime para agora</button>" para veres ${fim}</p>`;
+  const cartao = (nome, valor, detalhe = "") =>
+    `<div class="stat-card"><span class="stat-label">${nome}</span><strong class="stat-value">${valor}</strong>${detalhe ? `<span class="stat-label">${detalhe}</span>` : ""}</div>`;
+
+  document.getElementById("stat-sessoes").textContent = e.sessoes;
+  document.getElementById("stat-sugestoes").textContent = e.sugestoes;
+  document.getElementById("stats-percentagens").innerHTML = e.confirmacoes.slice(0, 3)
+    .map(c => cartao(c.nome, numero(c.percentagem) + "%")).join("");
+  document.getElementById("grafico-confirmacoes").innerHTML = e.sugestoes
+    ? graficoEmpilhado(e.confirmacoes.map((c, i) => ({ ...c, cor: CONFIRMACOES[i].cor })))
+    : semSessoes("o gráfico");
+  document.getElementById("tabela-generos").innerHTML = e.porGenero.length
+    ? graficoBarras(e.porGenero.map(g => ({ nome: g.genero, valor: g.total })))
+    : semSessoes("a distribuição");
+
+  document.getElementById("stats-animes").innerHTML = [
+    ...e.porEstado.map(s => cartao(s.nome, s.total)),
+    cartao("Críticas", e.criticas)
+  ].join("");
+  document.getElementById("grafico-estados").innerHTML = e.porEstado.some(s => s.total)
+    ? graficoBarras(e.porEstado.map(s => ({ nome: s.nome, valor: s.total })))
+    : vazio("Ainda não marcaste nenhum anime.");
+}
+
+// Exportação (RF.14): o utilizador escolhe as secções e o formato
+const SECCOES = {
+  sessoes: "Sessões",
+  marcas: "Marcas",
+  avaliacoes: "Avaliações",
+  estatisticas: "Estatísticas"
+};
+
+// Cada secção é uma tabela simples: colunas + linhas
+function tabelaSeccao(seccao) {
+  const d = Conta.dados();
+  if (seccao === "sessoes") {
+    return {
+      colunas: ["Data", "Anime sugerido", "Confirmação", "Respostas"],
+      linhas: d.sessoes.flatMap(s => {
+        const respostas = Object.entries(s.respostas).filter(([id, v]) => opcao(id, v))
+          .map(([id, v]) => `${pergunta(id).texto} ${opcao(id, v)[1]}`).join("; ");
+        return (s.sugestoes || []).map(x => [s.data, x.titulo, textoConfirmacao(x.confirmacao), respostas]);
+      })
+    };
+  }
+  if (seccao === "marcas") {
+    return {
+      colunas: ["Anime", "Estado", "Data"],
+      linhas: Object.values(d.marcas).map(m => [m.anime.titulo, ESTADOS[m.estado], m.data])
+    };
+  }
+  if (seccao === "avaliacoes") {
+    return {
+      colunas: ["Anime", "Nota", "Comentário", "Data"],
+      linhas: Object.values(d.avaliacoes).map(a => [a.anime.titulo, a.nota, a.comentario, a.data])
+    };
+  }
+  const e = calcularEstatisticas();
+  const linhas = [["Sessões", e.sessoes], ["Sugestões", e.sugestoes],
+    ...e.confirmacoes.map(c => [`${c.nome} (%)`, numero(c.percentagem) + "%"])];
+  if (Conta.ativa()) {
+    linhas.push(...e.porEstado.map(s => [`Animes marcados: ${s.nome}`, s.total]), ["Críticas", e.criticas]);
+  }
+  linhas.push(...e.porGenero.map(g => [`Sugestões de ${g.genero}`, g.total]));
+  return { colunas: ["Indicador", "Valor"], linhas };
+}
+
+function descarregar(nome, conteudo, tipo) {
+  const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nome;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportar(seccoes, formato) {
+  const tabelas = seccoes.map(s => ({ seccao: s, titulo: SECCOES[s], ...tabelaSeccao(s) }));
+  const nome = "keyanime-" + (seccoes.length === 1 ? seccoes[0] : "dados");
+
+  if (formato === "json") {
+    // Cada linha passa a objeto com os nomes das colunas
+    const json = Object.fromEntries(tabelas.map(t =>
+      [t.seccao, t.linhas.map(l => Object.fromEntries(t.colunas.map((c, i) => [c, l[i]])))]));
+    return descarregar(nome + ".json", JSON.stringify(json, null, 2), "application/json");
+  }
+  document.getElementById("impressao").innerHTML = relatorio(seccoes);
+  window.print();
+}
+
+// Relatório em PDF: cartões, gráficos e listas, em vez de tabelas
+const CORES_PDF = { ja_vi: "#257de0", quero_ver: "#f47230", nao_era: "#00b894", null: "#9ca3af", a_ver: "#6a4ce2" };
+
+function barrasPDF(itens, cor = "#C8102E") {
+  const max = Math.max(1, ...itens.map(i => i.valor));
+  return `<div class="r-barras">${itens.map(i => `
+    <div class="r-barra-linha"><span>${esc(i.nome)}</span>
+      <span class="r-pista"><span style="width:${i.valor / max * 100}%;background:${i.cor || cor}"></span></span>
+      <strong>${i.texto ?? i.valor}</strong></div>`).join("")}</div>`;
+}
+
+const dataPT = iso => /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso.split("-").reverse().join("/") : iso;
+
+function relatorio(seccoes) {
+  const d = Conta.dados();
+  const e = calcularEstatisticas();
+  const cartoes = lista => `<div class="r-cartoes">${lista.map(([nome, valor]) =>
+    `<div class="r-cartao"><strong>${valor}</strong><span>${nome}</span></div>`).join("")}</div>`;
+  const vazio = texto => `<p class="r-vazio">${texto}</p>`;
+  const partes = [];
+
+  if (seccoes.includes("estatisticas")) {
+    const conf = e.confirmacoes.map((c, i) => ({ ...c, cor: CORES_PDF[CONFIRMACOES[i].chave] }));
+    partes.push(`<section class="r-seccao"><h2>Estatísticas</h2>
+      ${Conta.ativa() ? `<h3>Os meus animes</h3>
+        ${cartoes([...e.porEstado.map(s => [s.nome, s.total]), ["Críticas", e.criticas]])}` : ""}
+      <h3>Anime para agora</h3>
+      ${cartoes([["Sessões", e.sessoes], ["Sugestões", e.sugestoes]])}
+      ${e.sugestoes ? `
+        <h4>Respostas às sugestões</h4>
+        <div class="r-empilhada">${conf.filter(c => c.total).map(c => `<span style="flex:${c.total};background:${c.cor}"></span>`).join("")}</div>
+        <div class="r-legenda">${conf.map(c => `<span><i style="background:${c.cor}"></i>${c.nome} <strong>${numero(c.percentagem)}%</strong></span>`).join("")}</div>
+        <h4>Géneros dos animes sugeridos</h4>
+        ${barrasPDF(e.porGenero.map(g => ({ nome: g.genero, valor: g.total })))}` : vazio("Ainda não há sessões.")}
+    </section>`);
+  }
+
+  if (seccoes.includes("sessoes")) {
+    partes.push(`<section class="r-seccao"><h2>Sessões</h2>
+      ${d.sessoes.map(s => `
+        <div class="r-sessao">
+          <div class="r-sessao-topo"><strong>${esc(s.data.replace(/,? \d{2}:\d{2}:\d{2}$/, ""))}</strong><span>${(s.sugestoes || []).length} sugestões</span></div>
+          <div class="r-chips">${Object.entries(s.respostas).filter(([id, v]) => opcao(id, v))
+            .map(([id, v]) => `<span>${esc(opcao(id, v)[1])}</span>`).join("")}</div>
+          <ul class="r-lista">${(s.sugestoes || []).map(x => `<li>${esc(x.titulo)}
+            <span class="r-pill" style="background:${CORES_PDF[x.confirmacao || null]}">${textoConfirmacao(x.confirmacao)}</span></li>`).join("")}</ul>
+        </div>`).join("") || vazio("Ainda não há sessões.")}
+    </section>`);
+  }
+
+  if (seccoes.includes("marcas")) {
+    const grupos = Object.entries(ESTADOS).map(([k, nome]) =>
+      [nome, k, Object.values(d.marcas).filter(m => m.estado === k).sort((a, b) => b.data.localeCompare(a.data))]);
+    partes.push(`<section class="r-seccao"><h2>Marcas</h2>
+      <div class="r-colunas">${grupos.map(([nome, k, lista]) => `
+        <div><h3><i style="background:${CORES_PDF[k]}"></i>${nome} <span>${lista.length}</span></h3>
+          <ul class="r-lista">${lista.map(m => `<li>${esc(m.anime.titulo)}<small>${dataPT(m.data)}</small></li>`).join("") || "<li class='r-vazio'>Nenhum</li>"}</ul>
+        </div>`).join("")}</div>
+    </section>`);
+  }
+
+  if (seccoes.includes("avaliacoes")) {
+    const lista = Object.values(d.avaliacoes).sort((a, b) => b.nota - a.nota);
+    partes.push(`<section class="r-seccao"><h2>Avaliações</h2>
+      ${lista.map(a => `
+        <div class="r-avaliacao"><span class="r-nota">${a.nota}</span>
+          <div><strong>${esc(a.anime.titulo)}</strong>${a.comentario ? `<p>${esc(a.comentario)}</p>` : ""}<small>${dataPT(a.data)}</small></div>
+        </div>`).join("") || vazio("Ainda não há avaliações.")}
+    </section>`);
+  }
+
+  return `
+    <header class="r-cabecalho">
+      <div><span class="r-marca">Key<b>Anime</b></span><span>Os meus dados</span></div>
+      <div class="r-info">${Conta.ativa() ? esc(Conta.nome()) + "<br>" : ""}${new Date().toLocaleDateString("pt-PT")}</div>
+    </header>
+    ${partes.join("")}`;
+}
+
+function abrirExportacao() {
+  const lista = document.getElementById("exp-seccoes");
+  // Sem conta só existem sessões (desta visita) e estatísticas
+  const disponiveis = Object.keys(SECCOES).filter(s => Conta.ativa() || s === "sessoes" || s === "estatisticas");
+  lista.innerHTML = disponiveis.map(s =>
+    `<label class="exp-opcao"><input type="checkbox" value="${s}" checked> ${SECCOES[s]}</label>`).join("");
+  document.getElementById("exp-todos").checked = true;
+  document.getElementById("exp-erro").textContent = "";
+  document.getElementById("exportar-modal").classList.remove("hidden");
+  document.getElementById("exp-todos").focus();
+}
+
+function initEstatisticas() {
+  document.getElementById("painel-estatisticas").addEventListener("click", e => {
+    if (!e.target.closest("[data-ir-agora]")) return;
+    mudarSeparador("agora");
+    document.getElementById("quiz").scrollIntoView({ block: "center" });
+  });
+  const modal = document.getElementById("exportar-modal");
+  const todos = document.getElementById("exp-todos");
+  const caixas = () => [...document.querySelectorAll("#exp-seccoes input")];
+  const fechar = () => modal.classList.add("hidden");
+
+  document.getElementById("btn-exportar").addEventListener("click", abrirExportacao);
+  document.getElementById("exp-fechar").addEventListener("click", fechar);
+  document.getElementById("exp-cancelar").addEventListener("click", fechar);
+  modal.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
+  todos.addEventListener("change", () => caixas().forEach(c => { c.checked = todos.checked; }));
+  document.getElementById("exp-seccoes").addEventListener("change", () => {
+    todos.checked = caixas().every(c => c.checked);
+  });
+  document.getElementById("exp-confirmar").addEventListener("click", () => {
+    const seccoes = caixas().filter(c => c.checked).map(c => c.value);
+    if (!seccoes.length) {
+      document.getElementById("exp-erro").textContent = "Escolhe pelo menos um tipo de dados.";
+      return;
+    }
+    fechar();
+    exportar(seccoes, document.querySelector("[name=exp-formato]:checked").value);
+  });
+}
+
+function atualizarTudo() {
+  renderConta();
+  renderDescoberta();
+  renderCatalogo();
+  renderHistorico();
+  renderPerfil();
+  renderPesquisas();
+  renderEstatisticas();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  Api.carregarCache();
+  initConta();
+  initCatalogo();
+  initDescoberta();
+  initSugestoes();
+  initPessoal();
+  initEstatisticas();
+  atualizarTudo();
+  Store.verificarLimite();
+  sincronizar();
+});
+</script>
 </body>
 </html>
